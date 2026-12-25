@@ -111,8 +111,11 @@ Some steps require action on a site the user controls: registering an API key, c
 
 Apply the target repository's PR rules before any publication, including Steps 5, 6.5 and 19.
 Where draft-first applies, require authorisation, use the repository template and create only
-drafts. Verify draft state and return the URL immediately. Skip the early review bot helper
+drafts. Verify draft state and return the URL. Skip the early review bot helper
 and never promote drafts. These rules override later section defaults.
+For every authorized GitHub issue or PR creation or update, including early drafts,
+follow the [sidebar workflow](../finishing-a-development-branch/references/github-metadata.md)
+after confirming the item and any required draft state. Leave assignees untouched.
 
 STOP blocks advancement until the stated repair/resume route clears; without one, end this attempt.
 Answer each AskUserQuestion before continuing.

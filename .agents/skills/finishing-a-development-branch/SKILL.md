@@ -1,9 +1,22 @@
 ---
 name: finishing-a-development-branch
-description: Use when implementation is complete, all tests pass, and you need to decide how to integrate the work
+description: Finish and integrate a tested branch, or create or update a GitHub issue or pull request and its sidebar metadata.
 ---
 
 # Finishing a Development Branch
+
+## GitHub issues and pull requests
+
+For every authorized GitHub issue or PR creation or update, follow the
+[sidebar workflow](references/github-metadata.md). Infer metadata from the
+task and evidence, apply it to the actual resource, then verify it by reading
+it back. Leave assignees entirely to the user. Report unavailable fields,
+permissions and unverified writes. Never put field stand-ins in a description.
+
+For issue work or edits to an existing PR, use only that workflow and stop.
+For a new PR, follow the branch steps below and the repository's publication
+rules. Honor an integration choice the user already made. A description,
+review, search or comment alone authorizes no metadata changes.
 
 ## Overview
 
@@ -122,6 +135,8 @@ Follow the target repository's PR guidance and template. Where draft-first
 applies, create against <base-branch> in draft mode only. Stop and report
 if unavailable. Read back the draft state, report any mismatch or lookup
 failure and return the PR URL. Leave review and merge decisions to the user.
+After draft verification, complete the [sidebar workflow](references/github-metadata.md)
+before reporting the result.
 
 Keep the worktree — your human partner iterates on PR feedback there.
 

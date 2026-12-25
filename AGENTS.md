@@ -20,7 +20,11 @@ Start in the main session. Define the outcome and proof, check for existing work
 
 Apply the [triage and session budget](.agents/skills/dispatching-parallel-agents/SKILL.md) before any launch, including reviews and retries. Tell the user the planned count and purpose first. Allow at most one justified additional session across the whole task unless the user explicitly approves how many more and why. Follow [Parallel agent worktrees](docs/project-setup.md#parallel-agent-worktrees) for dispatch, integration and cleanup.
 
-## Opening pull requests
+## GitHub issues and pull requests
+
+For every authorized issue or PR create or update, follow the [GitHub sidebar workflow](.agents/skills/finishing-a-development-branch/references/github-metadata.md). Infer and verify native issue metadata from evidence. Use existing labels or project fields on PRs. Only edit linked issues within authorization. Leave assignees to the user and report missing capabilities or permissions. A description alone authorizes no writes.
+
+### Opening pull requests
 
 These instructions apply to agents working in this repository. GitHub does not enforce them through the template.
 

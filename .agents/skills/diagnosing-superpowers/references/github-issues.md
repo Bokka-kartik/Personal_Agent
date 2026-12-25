@@ -23,6 +23,10 @@ Without curl, hand over `https://github.com/obra/superpowers/issues?q=<terms>`.
 
 ## File
 
+For each approved creation or update, follow the [GitHub sidebar workflow](../../finishing-a-development-branch/references/github-metadata.md).
+Keep assignees untouched. Check that labels exist before using them and verify
+native fields separately. A prefilled link cannot set them.
+
 Write the filled `templates/issue.md` to the workspace and show the exact
 text. After approval:
 
