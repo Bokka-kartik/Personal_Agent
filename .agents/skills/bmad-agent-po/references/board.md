@@ -52,7 +52,7 @@ The plan is `<type>-<slug>-plan.md` beside where the leaf's file is or would be,
 The builds write `draft` through `built`, and `bmad-build-auto` writes `blocked` when it halts; an orchestrator may set `done` through `mark`. Sofia sets `done`, `dropped`, or an assignee only when the user says so (a ticket done or dropped, or a person working it by hand).
 
 - **Repo store.** `tickets.py mark [<folder>] <ref> <status> [--assignee <who>] [--blocked <reason>]`, then commit. `mark` writes only the plan; the checks here are yours.
-- **Tracker.** `write` transitions the item to `[tickets.status].<state>`, with `<state>` as `tickets.py status` reports it, never a `status` word, and sets its assignee; then mirror. `mark` refuses a tracker store.
+- **Tracker.** `write` transitions the item to `[tickets.status].<state>`, with `<state>` as `tickets.py status` reports it, never a `status` word. For GitHub, leave assignees untouched and run the [sidebar workflow](../../finishing-a-development-branch/references/github-metadata.md) on every authorized issue create or update. For other trackers set the requested assignee. Then mirror. `mark` refuses a tracker store.
 - **Waiting on a person or an answer** on the repo store: `mark` with the current status (`draft` when none) and `--blocked <reason>`; a `mark` without it clears the block.
 - **A container's** `status` is Sofia's to edit in its file: absent until its first ticket starts, then `in-progress`, then `done` or `dropped` on the user's confirmation; a published one transitions through `write`.
 

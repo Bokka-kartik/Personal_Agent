@@ -14,6 +14,7 @@ Match the requested output. Extra depth, a different voice or an additional chec
 | Execute a plan | [executing-plans](../.agents/skills/executing-plans/SKILL.md) | Explicit delegation uses `subagent-driven-development`. |
 | Draft a commit message | [caveman-commit](../.agents/skills/caveman-commit/SKILL.md) | Follow local commit hooks and naming conventions. |
 | Use terse replies | [caveman](../.agents/skills/caveman/SKILL.md) | Preserve exact technical content and full safety warnings. |
+| Create or update a GitHub issue or PR | [finishing-a-development-branch](../.agents/skills/finishing-a-development-branch/SKILL.md) | Apply and verify sidebar metadata on authorized writes. Descriptions and reviews alone authorize no writes. |
 | Create or revise a skill | [writing-skills](../.agents/skills/writing-skills/SKILL.md) | BMad module packaging uses `bmad-toolsmith`. |
 
 ## Routing examples

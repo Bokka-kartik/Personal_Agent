@@ -315,9 +315,9 @@ Ask with AskUserQuestion in the AskUserQuestion Format. List each failure with f
 
 **If REPO_MODE is `collaborative` or `unknown`:**
 
-Ask with AskUserQuestion in the AskUserQuestion Format. List each failure the same way, and say that in a collaborative repo these may be someone else's responsibility. Options, with B recommended so the person who broke it fixes it:
+Ask with AskUserQuestion in the AskUserQuestion Format. List each failure the same way. Recommend B when tracking the failure would help the team.
 - A) Investigate and fix now anyway — Completeness 10/10
-- B) Blame + assign GitHub issue to the author — Completeness 9/10
+- B) Track the failure in an issue — Completeness 9/10
 - C) Add as P0 TODO — Completeness 7/10
 - D) Skip — ship anyway — Completeness 3/10
 
@@ -335,16 +335,10 @@ Ask with AskUserQuestion in the AskUserQuestion Format. List each failure the sa
 - Entry should include: title, the error output, which branch it was noticed on, and priority P0.
 - Continue with the workflow — treat the pre-existing failure as non-blocking.
 
-**If "Blame + assign GitHub issue" (collaborative only):**
-- Find who likely broke it. Check BOTH the test file AND the production code it tests:
-  ```bash
-  # Who last touched the failing test?
-  git log --format="%an (%ae)" -1 -- "<failing-test-file>"
-  # Who last touched the production code the test covers? (often the actual breaker)
-  git log --format="%an (%ae)" -1 -- "<source-file-under-test>"
-  ```
-  If these are different people, prefer the production code author — they likely introduced the regression.
-- Create an issue assigned to that person. Its title and body carry test names and error output, so they travel as files, never inside a command:
+**If "Track the failure in an issue" (collaborative only):**
+- Check for a matching issue first. Reuse it where authorized. Only create a new
+  issue when needed and authorized. Leave GitHub assignees to the user.
+- The title and body carry test names and error output, so they travel as files, never inside a command:
 
 ```bash
 _GT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)/.gstack/tmp"
@@ -364,11 +358,10 @@ Failing on <current branch>; pre-existing.
 <first 10 lines of the failure>
 ~~~
 
-**Last modified by:** <author>
 **Noticed by:** gstack /gstack-ship on <date>
 ```
 
-Then post with your platform from Step 0 (`github` or `gitlab`). Substitute the two printed names, and an assignee only when it is a valid login for that platform (GitHub: letters, digits and single hyphens, at most 39 characters); otherwise drop the assignee flag and name the person in the body.
+Then post with your platform from Step 0 (`github` or `gitlab`). Substitute the two printed file names. For GitLab only, omit `-a` unless a valid assignee was specified.
 
 ```bash
 TITLE_FILE="$(git rev-parse --show-toplevel 2>/dev/null || pwd)/.gstack/tmp/<title-file-name>"
@@ -376,13 +369,14 @@ BODY_FILE="$(git rev-parse --show-toplevel 2>/dev/null || pwd)/.gstack/tmp/<body
 [ -s "$TITLE_FILE" ] && [ -s "$BODY_FILE" ] || { echo "Not sent: $TITLE_FILE or $BODY_FILE is missing or empty, so the text was never written. Write it, then send by hand: gh issue create --title \"\$(cat $TITLE_FILE)\" --body-file $BODY_FILE" >&2; exit 1; }
 [ "${GSTACK_CAPY:-}" = 1 ] && { echo "Not sent: on Capy, gh signs in as the owner's own GitHub account. Hand $TITLE_FILE and $BODY_FILE to whoever owns the work instead (docs/troubleshooting.md#host-publish)." >&2; exit 0; }
 case "<platform>" in
-  github) gh issue create --title "$(cat "$TITLE_FILE")" --body-file "$BODY_FILE" --assignee "<github-username>" ;;
+  github) gh issue create --title "$(cat "$TITLE_FILE")" --body-file "$BODY_FILE" ;;
   gitlab) glab issue create -t "$(cat "$TITLE_FILE")" -d "$(cat "$BODY_FILE")" -a "<gitlab-username>" ;;
   *) echo "Not sent: no GitHub or GitLab remote. Files: $TITLE_FILE $BODY_FILE" >&2; false ;;
 esac && rm "$TITLE_FILE" "$BODY_FILE"
 ```
 
-- If neither CLI is available or `--assignee`/`-a` fails (user not in org, etc.), create the issue without assignee and note who should look at it in the body.
+- After an authorized GitHub creation or update, run the [sidebar workflow](../../finishing-a-development-branch/references/github-metadata.md).
+  Report unavailable tools and failures. Never retry creation to repair metadata.
 - Continue with the workflow.
 
 **If "Skip":**

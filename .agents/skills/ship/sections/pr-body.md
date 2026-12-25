@@ -41,6 +41,11 @@ Save the title file name for Step 19.
 
 ## Step 19: Create PR/MR
 
+After any authorized GitHub create or edit below, complete the
+[sidebar workflow](../../finishing-a-development-branch/references/github-metadata.md)
+before Step 20. Verify new drafts first. Issue links alone do not authorize
+changes to those issues.
+
 Recheck Step 18's PR/MR lookup and record it. Errors or ambiguous matches STOP publication.
 If the open PR/MR or title changed, repeat Step 18's identity/title preparation,
 then return here for a new lookup and a fresh body before publishing.
