@@ -1,0 +1,6 @@
+interface:
+  display_name: "BMad Ticket Follow-up"
+  short_description: "Record authorized findings on a BMad ticket"
+  default_prompt: "Use $bmad-code-review for the authorized BMad ticket handoff."
+policy:
+  allow_implicit_invocation: false

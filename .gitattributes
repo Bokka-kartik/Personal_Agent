@@ -1,0 +1,4 @@
+# The installer copies these Bash helpers verbatim, including on Windows.
+.agents/skills/executing-plans/scripts/* text eol=lf
+.agents/skills/subagent-driven-development/scripts/* text eol=lf
+.agents/skills/investigate-first/references/find-polluter.sh text eol=lf

@@ -1,0 +1,8 @@
+[skill]
+bmod = "bmod-core-tools"
+source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools"
+
+[skill.help]
+phase = "anytime"
+when = "BMad research dossier, reusable research prompt or distillation of an existing report"
+writes = "{output_folder}/{active_initiative}/research-<topic>/research-<topic>.md"

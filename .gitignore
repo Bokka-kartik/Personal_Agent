@@ -1,0 +1,38 @@
+# Never commit private material.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*
+secrets*
+
+# Keep personal media outside the harness.
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.wav
+*.mp3
+
+# Local agent/runtime state.
+.agents/.cache/
+graphify-out/
+
+# Local notes and test output
+/docs/user-*.md
+/docs/learning/
+private/
+personal/
+private-notes/
+__pycache__/
+*.py[cod]
+.venv/

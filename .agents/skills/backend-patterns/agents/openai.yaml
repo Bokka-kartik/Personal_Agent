@@ -1,0 +1,7 @@
+interface:
+  display_name: "Backend Patterns"
+  short_description: "Database and server-side implementation patterns"
+  brand_color: "#F59E0B"
+  default_prompt: "Use $backend-patterns to apply backend architecture and database patterns."
+policy:
+  allow_implicit_invocation: true

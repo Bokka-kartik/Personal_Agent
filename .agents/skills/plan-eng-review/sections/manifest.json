@@ -1,0 +1,21 @@
+{
+  "skill": "plan-eng-review",
+  "version": 1,
+  "sections": [
+    {
+      "id": "review-sections",
+      "file": "review-sections.md",
+      "title": "Engineering review methods",
+      "trigger": "Assessing an existing plan",
+      "scope": "always"
+    },
+    {
+      "id": "checklist",
+      "file": "checklist.md",
+      "title": "Review checklist",
+      "trigger": "Checking review coverage",
+      "scope": "always",
+      "runner_only": true
+    }
+  ]
+}

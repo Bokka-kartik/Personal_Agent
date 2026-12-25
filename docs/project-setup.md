@@ -1,0 +1,43 @@
+# Project setup
+
+Run the [installer](../sync-skills.ps1) to sync the library to the current user's `.agents/skills` directory. A custom `-Target` keeps the installation separate. The script copies skill folders, supporting scripts and [license notices](../.agents/skills/THIRD_PARTY_NOTICES.md). It refuses linked entries, skips excluded names and preserves unrelated files. Use an empty destination for an exact installation. Keep passwords, keys and personal data outside the source directory. File name filters cannot detect sensitive content inside ordinary documents.
+
+## Use the same skill library across clients
+
+Check which directories your agent searches. If it uses a different location, pass that directory to `-Target`. Preview with `-WhatIf` first. Open a fresh session, inspect the discovered skills, then try a narrow task and verify which entry the agent actually read.
+
+Some skills call separately installed tools, including BMad project tooling, gstack helpers and browser integrations. Review their setup, external requests and permissions before use. The sync script only copies files.
+
+## Review and branch workflow
+
+1. Use [Review Judge](../.agents/skills/review-judge/SKILL.md) for code changes. Keep reviews read-only over the requested diff and validate findings against changed lines with [the evidence check](../.agents/skills/review-judge/references/evidence-check.md). See the [intent catalogue](skill-intents.md) for plan review, diagnosis, proof and other boundaries.
+2. Follow your project's branch naming conventions. Use [Caveman Commit](../.agents/skills/caveman-commit/SKILL.md) to draft a Conventional Commit message.
+
+## Parallel agent worktrees
+
+This is agent guidance. Enforcement depends on the host. It applies in another project only when its coordinator loads the guidance. Installing the skill alone does not activate it.
+
+Before launching a worker, apply [Dispatching Parallel Agents](../.agents/skills/dispatching-parallel-agents/SKILL.md), even for sequential handoffs. Define the outcome and proof, reuse completed or overlapping work, and launch nobody for a duplicate. Weigh benefit separately from implementation risk. Identify possible failures and safe checks before deciding whether help would add value.
+
+Default to the main session alone. Keep straightforward or dependent work there. Before dispatch, tell the user the planned session count and each worker's distinct task, expected result and check. The ordinary budget is the main session plus at most one worker **over the entire task**. A finished worker still counts. Get explicit user approval for the number and purpose of any extra sessions before launching them.
+
+1. **Scope the work.** Run only independent tasks in parallel. Follow [Using Git Worktrees](../.agents/skills/using-git-worktrees/SKILL.md). Verify the target repository and starting commit, then record each worker's branch, worktree path, and scope. Use the host’s worktree controls when it manages the checkout.
+2. **Integrate on one branch.** Based on benefit, risk and evidence, mark each proposal keep, hold or drop. Deduplicate before integrating only the kept changes on one feature branch in the target repository. Review the combined diff and run the project's checks. On failure, rerun the smallest affected check first. Widen the rerun only if required or after explaining what that check misses. Stay within the approved session budget.
+
+   Follow [Finishing a Development Branch](../.agents/skills/finishing-a-development-branch/SKILL.md) to prepare one integration PR when authorized. Keep all worker worktrees while the PR is open or any contribution remains unaccounted for. Merging into the default branch requires explicit approval.
+3. **Verify what landed.** Confirm that the integration PR merged into the intended branch. Compare each worker's changes with the resulting diff on that branch. A squash merge can change commit IDs, so commit ancestry alone cannot establish what landed.
+
+   Before marking merged work complete, prepare a cleanup receipt listing exact stale branch names and worktree paths/HEADs; merged-PR evidence (including tree/diff evidence for squash merges); staged, unstaged, untracked, and ignored state; locks; active, unsettled, or pinned sessions; open PRs; and estimated space. Keep dirty, ignored/untracked, locked, session- or PR-backed, or unique/unproven work. Obtain explicit approval separately for local worktree/branch deletion and remote branch deletion. Never delete automatically, force-remove, or prune.
+4. **Check before removal.** After verifying the merge, remove only worktrees created for this task and only with permission from both the host and the user. Leave pre-existing worktrees alone.
+   - Confirm there are no active sessions, locks, or open PRs that depend on the worktree or branch.
+   - Check for unmerged work, staged or unstaged changes, untracked files, and ignored files that may exist only there. If any check fails or is uncertain, keep the worktree and explain why.
+   - Use the host's normal removal controls or run `git worktree remove` from outside the worktree. Never force removal or delete a worktree with a filesystem command. Deleting remote branches requires separate authorization.
+5. **Report the outcome.** Name the integration branch, list tests and results, and say which worktrees you removed or retained and why.
+
+## Skill checks in pull requests
+
+Keep reusable instructions in `.agents/skills/<name>/SKILL.md`. Use lowercase kebab-case for the folder and `name`, a nonempty YAML `description` that explains when to use the skill, and a nonempty instruction body. Keep templates and examples under other filenames because hosts can discover nested entries. The `ship` folder keeps its existing `gstack-ship` invocation name for compatibility. Put scope and restrictions near the start of a skill. Keep project-specific restrictions in that project's `AGENTS.md`.
+
+The **Skill checks** workflow validates every skill entry with `scripts/check_skills.py`, runs the `scripts/test_*.py` unit tests (for the skill validator, catalogue and review evidence checker), and previews (`-WhatIf`) and smoke-tests the PowerShell installer in a temporary directory. The smoke test verifies installed folder counts and `SKILL.md` hashes, confirms `review-judge/scripts/check_review_evidence.py` syncs with a matching hash and runs `--help`, and checks that re-running `sync-skills.ps1` preserves unrelated local files. It does not judge writing quality or run other bundled skill scripts. A restriction written in a skill guides the agent; it does not make a file read-only. Enforce hard no-edit rules with filesystem permissions or a separate changed-path check for an explicitly defined scope.
+
+To run the format check locally, use Python 3.10 or newer with `PyYAML==6.0.3` installed, then run `python scripts/check_skills.py` from the repository root.

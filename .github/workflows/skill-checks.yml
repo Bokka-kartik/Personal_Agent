@@ -1,0 +1,58 @@
+name: Skill checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate skills and installer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Check skill format and validator
+        run: |
+          python3 -m venv "$RUNNER_TEMP/skill-checks-venv"
+          "$RUNNER_TEMP/skill-checks-venv/bin/python" -m pip install --disable-pip-version-check PyYAML==6.0.3
+          "$RUNNER_TEMP/skill-checks-venv/bin/python" scripts/check_skills.py
+          "$RUNNER_TEMP/skill-checks-venv/bin/python" -m unittest discover -s scripts -p 'test_*.py'
+      - name: Smoke-test installer in a temporary directory
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $target = Join-Path $env:RUNNER_TEMP 'skill-checks-install'
+          ./sync-skills.ps1 -Target $target -WhatIf
+          if (Test-Path -LiteralPath $target) { throw 'WhatIf created the target.' }
+          ./sync-skills.ps1 -Target $target
+          $canonical = @(Get-ChildItem -LiteralPath '.agents/skills' -Directory -Force)
+          $installed = @(Get-ChildItem -LiteralPath $target -Directory -Force)
+          if ($installed.Count -ne $canonical.Count) { throw 'Wrong number of installed skill folders.' }
+          foreach ($skill in $canonical) {
+            $source = Join-Path $skill.FullName 'SKILL.md'
+            $copy = Join-Path (Join-Path $target $skill.Name) 'SKILL.md'
+            if ((Get-FileHash -LiteralPath $source).Hash -ne (Get-FileHash -LiteralPath $copy).Hash) {
+              throw "Entry point did not sync: $($skill.Name)"
+            }
+          }
+          $checker = Join-Path $target 'review-judge/scripts/check_review_evidence.py'
+          if (-not (Test-Path -LiteralPath $checker -PathType Leaf)) {
+            throw 'Review Judge evidence checker did not sync.'
+          }
+          $sourceChecker = '.agents/skills/review-judge/scripts/check_review_evidence.py'
+          if ((Get-FileHash -LiteralPath $sourceChecker).Hash -ne (Get-FileHash -LiteralPath $checker).Hash) {
+            throw 'Installed evidence checker differs from the source.'
+          }
+          python3 $checker --help | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Installed evidence checker did not run.' }
+          $marker = Join-Path $target 'local-only.txt'
+          Set-Content -LiteralPath $marker -Value 'preserve me'
+          ./sync-skills.ps1 -Target $target
+          if ((Get-Content -LiteralPath $marker -Raw).Trim() -ne 'preserve me') {
+            throw 'Refreshing the install altered an unrelated file.'
+          }

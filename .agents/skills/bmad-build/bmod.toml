@@ -1,0 +1,10 @@
+[skill]
+bmod = "bmod-method"
+source = "github:bmad-code-org/BMAD-METHOD/skills/method"
+
+[skill.help]
+phase = "implement"
+when = "Explicit BMad story or ticket delivery, including BMad workflow handoffs"
+not_when = "Ordinary implementation or bug fixes without a BMad request"
+writes = "story-<slug>-plan.md, deferred-work.md"
+after = ["bmad-code-review", "bmad-walkthrough", "bmad-retrospective"]

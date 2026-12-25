@@ -1,0 +1,7 @@
+interface:
+  display_name: "Product Capability"
+  short_description: "Cross-service capability contracts"
+  brand_color: "#0EA5E9"
+  default_prompt: "Use $product-capability to turn product intent into a cross-service capability contract."
+policy:
+  allow_implicit_invocation: true

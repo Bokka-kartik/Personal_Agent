@@ -1,0 +1,8 @@
+[skill]
+bmod = "bmod-core-tools"
+source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools"
+
+[skill.help]
+phase = "anytime"
+when = "Document or prose critique, or explicit internal BMad lens directives"
+not_when = "Ordinary code or design plan review, or applying earlier feedback"
