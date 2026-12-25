@@ -1,13 +1,13 @@
 ---
 name: docs-governance
-description: Route broad documentation-governance requests to existing ECC skills and run an opt-in, read-only audit of mapped documentation roles, links, ADR indexes, and evidence references. Use when a user asks for documentation governance, project-knowledge organization, documentation integrity, or a deterministic docs audit without naming a narrower skill.
+description: Route broad documentation-governance requests to local procedures and skills and run an opt-in, read-only audit of mapped documentation roles, links, ADR indexes, and evidence references. Use when a user asks for documentation governance, project-knowledge organization, documentation integrity, or a deterministic docs audit without naming a narrower skill.
 metadata:
   origin: ECC
 ---
 
 # Documentation Governance Router
 
-Use this optional router to select the smallest existing ECC capability for a
+Use this optional router to select the smallest applicable procedure for a
 documentation-governance request. The router does not create a parallel project
 management system and does not make documentation authoritative over code,
 tests, Issues, or maintainer decisions.
@@ -33,10 +33,10 @@ truth and never create a second document merely to satisfy a default role.
 
 | User intent | Route to |
 |---|---|
-| Adopt or maintain a constitution, map, status, and history spine | `living-docs-governance` |
-| Record a hard-to-reverse architecture decision | `architecture-decision-records` |
-| Preserve an executable regression for an important defect | `ai-regression-testing` (install separately in standalone Pi core) |
-| Define a verifiable goal and feedback loop | `loop-design-check` (install separately in standalone Pi core) |
+| Adopt or maintain a constitution, map, status, and history spine | [Lifecycle](references/handoffs.md#lifecycle) |
+| Record a hard-to-reverse architecture decision | [Decisions](references/handoffs.md#decisions) |
+| Preserve an executable regression for an important defect | [Add a test](../add-test/SKILL.md) |
+| Define a verifiable goal and feedback loop | [Feedback](references/handoffs.md#feedback) |
 | Check mapped roles, local links, ADR indexes, TEST-IDs, or possible orphan docs | Run the bundled read-only audit |
 
 If no row fits, explain the ownership ambiguity instead of combining several
@@ -91,7 +91,7 @@ decisions.
 
 Use this router when the request is broad enough that choosing the right
 governance capability is part of the work. For a direct ADR or regression
-request, invoke that specialized skill without routing through this one.
+request, use the corresponding procedure or skill linked above directly.
 
 ## How It Works
 
@@ -103,8 +103,8 @@ request, invoke that specialized skill without routing through this one.
 
 ## Examples
 
-- “Organize our long-lived project docs” routes to `living-docs-governance`.
-- “Record why we selected PostgreSQL” routes to `architecture-decision-records`.
+- “Organize our long-lived project docs” routes to [Lifecycle](references/handoffs.md#lifecycle).
+- “Record why we selected PostgreSQL” routes to [Decisions](references/handoffs.md#decisions).
 - “Check whether our documentation links and ADR index are intact” runs the
   bundled audit once with `--scope artifacts`, then again with `--scope adr`.
 - “Are we finished with the migration?” is not answered from documentation

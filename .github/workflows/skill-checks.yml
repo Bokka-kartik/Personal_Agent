@@ -50,9 +50,19 @@ jobs:
           }
           python3 $checker --help | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Installed evidence checker did not run.' }
+          $audit = Join-Path $target 'docs-governance/scripts/audit-docs.py'
+          python3 $audit --root . --scope full
+          if ($LASTEXITCODE -ne 0) { throw 'Installed documentation audit failed.' }
           $marker = Join-Path $target 'local-only.txt'
           Set-Content -LiteralPath $marker -Value 'preserve me'
           ./sync-skills.ps1 -Target $target
           if ((Get-Content -LiteralPath $marker -Raw).Trim() -ne 'preserve me') {
             throw 'Refreshing the install altered an unrelated file.'
+          }
+          foreach ($file in (git ls-files --stage -- .agents/skills)) {
+            if ($file -match '^100755 .*\t\.agents/skills/(.+)$') {
+              $launcher = Join-Path $target $Matches[1]
+              /usr/bin/test -x $launcher
+              if ($LASTEXITCODE -ne 0) { throw "Not executable after refresh: $launcher" }
+            }
           }

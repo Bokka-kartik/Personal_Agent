@@ -19,10 +19,10 @@ description: "Inventory and govern a project's test assets. Connect requirements
 
 ## Related Skills
 
-- `ai-regression-testing`: turn important defects into executable regression tests.
-- `contract-first`: establish the shared machine-readable contract for consumers and providers.
+- [Add a test](../add-test/SKILL.md): turn important defects into executable regression tests.
+- [Contracts](../docs-governance/references/handoffs.md#contracts): establish the shared machine-readable contract for consumers and providers.
 - `module-regression`: run regression commands for changed modules and downstream consumers.
-- `living-docs-governance`: synchronize stage outcomes and append history.
+- [Lifecycle](../docs-governance/references/handoffs.md#lifecycle): synchronize stage outcomes and append history.
 
 ## Trust Boundary
 

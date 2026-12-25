@@ -4,7 +4,7 @@
 
 This edition includes 118 skills for planning changes, reviewing code, verifying results and other development tasks. Describe the task and name the target project. Which skills load depends on your agent, its permissions and the project's own instructions.
 
-The library provides guidance and supporting scripts. Your agent handles execution. Some skills depend on external tools or services that you must set up separately.
+The library provides guidance and supporting scripts. Your agent handles execution. Check the [runtime requirements](.agents/skills/REQUIREMENTS.md) before using workflows that need external tools or services.
 
 ## What you can ask for
 

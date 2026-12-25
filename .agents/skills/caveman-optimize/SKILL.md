@@ -6,6 +6,7 @@ description: >
   Caveman optimization report. Needs explicit approval.
 ---
 
+<!-- Public edition modification: handle unlabeled traffic locally. -->
 # Evaluate an optimization observation
 
 Use Caveman's report-only observations as diagnostic input. They describe
@@ -46,7 +47,9 @@ Never select or apply these retired ids:
 Treat any occurrence of a retired id in a stale proposal, local file, or old
 response as historical context only. Never revive its money, recipe, or
 lifecycle claim. If the only actionable-looking item is `unlabeled-traffic`,
-hand off to `caveman-discover`; labeling is not a profile optimization.
+stop without proposing a profile change. Explain that the operator must label
+the traffic in their Caveman environment and supply a new report with a
+supported observation before evaluation can resume.
 
 ## 2. Ask the operator to choose
 

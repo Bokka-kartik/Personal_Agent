@@ -1,7 +1,7 @@
 ---
 name: context-and-decisions
 description: >-
-  Govern stable domain context with a narrowly scoped CONTEXT.md when needed, and route hard-to-reverse decisions to ECC's existing architecture-decision-records skill. Use when domain terms require repeated explanation, one term has multiple meanings, unclear language causes module-boundary mistakes, or domain semantics must remain separate from architecture decisions.
+  Govern stable domain context with a narrowly scoped CONTEXT.md when needed, and route hard-to-reverse decisions to the local ADR procedure. Use when domain terms require repeated explanation, one term has multiple meanings, unclear language causes module-boundary mistakes, or domain semantics must remain separate from architecture decisions.
 ---
 
 # Domain Context and Decision Handoff
@@ -37,8 +37,8 @@ Use the project's existing glossary format. For a new document, the [context tem
 
 This skill does not define a second ADR directory, numbering scheme, lifecycle, or template. When a decision is hard to reverse, would confuse a future reader without context, and involves a real tradeoff:
 
-1. Read and execute `architecture-decision-records`, preserving the repository's existing ADR location, format, and explicit approval gates for initialization and writing.
-2. If no convention exists, let that skill choose the minimum viable location; do not create a separate system here.
+1. Follow [Decisions](../docs-governance/references/handoffs.md#decisions), preserving the repository's existing ADR location, format, and explicit approval gates for initialization and writing.
+2. If no convention exists, propose a location and wait for approval; do not create a separate system here.
 3. Link to the ADR from `CONTEXT.md`, the project map, or the relevant Spec/Issue instead of copying the decision body.
 4. When a decision is accepted, superseded, or deprecated, append an event to project history according to the living-document rules.
 
@@ -48,7 +48,7 @@ Routine implementation details, easily reversible changes, and short-lived exper
 
 - Domain terms are repeatedly re-explained or ambiguous language causes implementation drift.
 - The project needs a stable domain-language entry point but has no equivalent document.
-- Context work uncovers a durable decision that should be handed to `architecture-decision-records`.
+- Context work uncovers a durable decision that should be handed to [Decisions](../docs-governance/references/handoffs.md#decisions).
 
 Merely consuming established vocabulary during an ordinary bug fix does not require a modeling session or new documentation.
 
@@ -60,7 +60,7 @@ Use this skill when stable domain language needs one evidence-backed home, or wh
 
 1. Reuse the mapped context or glossary artifact when one exists; create `CONTEXT.md` only when no equivalent source of truth is available and the user has explicitly approved creating that new artifact.
 2. Challenge conflicting language, probe concrete edge cases, and cross-check claims against code and contracts before recording confirmed definitions and relationships. Keep unresolved interpretations explicit without mixing in implementation or task state.
-3. Route durable tradeoffs to `architecture-decision-records` and link the resulting ADR instead of copying its rationale into context documents.
+3. Route durable tradeoffs to [Decisions](../docs-governance/references/handoffs.md#decisions) and link the resulting ADR instead of copying its rationale into context documents.
 4. Keep schedules, blockers, and execution status in the existing issue tracker.
 
 ## Examples
@@ -79,8 +79,8 @@ Use this skill when stable domain language needs one evidence-backed home, or wh
 
 ## Related Skills
 
-- `architecture-decision-records`: the sole ADR methodology for hard-to-reverse decisions.
-- `living-docs-governance`: lifecycle maintenance for the project map, status, and history.
+- [Decisions](../docs-governance/references/handoffs.md#decisions): the sole ADR methodology for hard-to-reverse decisions.
+- [Lifecycle](../docs-governance/references/handoffs.md#lifecycle): lifecycle maintenance for the project map, status, and history.
 - `docs-governance`: cross-capability routing and closeout order.
 
 ## Scheduling and Task Boundary

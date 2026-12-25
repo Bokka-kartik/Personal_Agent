@@ -143,4 +143,4 @@ repo gates run with CI. Unattended, push defers the pre-push offer; else its STO
 - unattended, no open PR at HEAD: `sections/handoff.md#step-18-h-handoff-without-a-pr-automation-lanes`
 - a receipt write or `gstack-post` refusal: `sections/pr-body.md#compose-the-body-then-publish-through-gstack-post`
 - `verdict=stop` or `DELEGATE:`: `sections/budget-handoff.md#budget-and-context-handoff-read-when-a-cap-is-set-or-verdictdelegate-prints`
-- `QUEUE_RECEIPT_STALE`: `../docs/ship-policy.md#ship-before-ready`
+- `QUEUE_RECEIPT_STALE`: [upstream queue policy](https://github.com/garrytan/gstack/blob/9380a2d0dd29cc24e96f8164be5e88f1a4bd7202/docs/ship-policy.md#ship-before-ready)

@@ -5,7 +5,14 @@ description: Lint ECC skills for Codex/Cursor-safe frontmatter and Claude-only s
 
 # Skill Host Compatibility
 
-Run the same host-compat gate CI uses on `skills/` before opening a skill PR.
+This gate is for a separate [ECC source checkout](../REQUIREMENTS.md), with its dependencies installed. Before linting, verify that the authorized target is that checkout and run these checks from its root.
+
+```bash
+command -v node && test -d skills && test -f scripts/ci/validate-skill-host-compat.js
+```
+
+If any check fails, stop and report the missing prerequisite. Do not run the commands below against the public library or claim ECC compatibility from the local format validator.
+
 The check is for Codex and Cursor copies, not Claude-only runtime quality.
 
 ## When to Activate
@@ -94,7 +101,7 @@ every `skills/` entry to have a Cursor copy.
 - Run this script before `npm test` when the change is a new skill.
 - Use `--inventory` to see checklist warning volume without failing the tree.
 
-## Related Skills
+## Optional tools from a separate ECC installation
 
 - `skill-comply` — runtime behavioral traces, not host-portability
 - `skill-stocktake` — holistic audit of installed `~/.claude/skills`

@@ -43,8 +43,8 @@ Use this skill before implementation when a change may affect multiple modules, 
 
 ## Related Skills
 
-- `architecture-decision-records`: hard-to-reverse decisions whose rationale must remain durable.
-- `contract-first`: cross-service or cross-client boundary changes.
+- [Decisions](../docs-governance/references/handoffs.md#decisions): hard-to-reverse decisions whose rationale must remain durable.
+- [Contracts](../docs-governance/references/handoffs.md#contracts): cross-service or cross-client boundary changes.
 - `test-collaboration`: verification evidence for success criteria, risks, and defects.
 - `module-regression`: downstream regression after implementation.
 
@@ -63,8 +63,8 @@ Prefer evidence from real imports and calls, routes, schemas, configuration, gen
 
 ## Routing Rules
 
-- Architecture, databases, authentication, deployment topology, or long-lived technical strategy: check `architecture-decision-records` and the ADR set.
-- Cross-client interfaces: update the single contract source managed by `contract-first`, then plan consumer, provider, and integration evidence.
+- Architecture, databases, authentication, deployment topology, or long-lived technical strategy: check [Decisions](../docs-governance/references/handoffs.md#decisions) and the ADR set.
+- Cross-client interfaces: update the single contract source managed by [Contracts](../docs-governance/references/handoffs.md#contracts), then plan consumer, provider, and integration evidence.
 - Requirements, business rules, risks, or bugs: keep success criteria in the Spec/Issue and use `test-collaboration` to link TEST-IDs.
 - Module behavior or dependency changes: run `module-regression` after implementation.
 - Database migrations, breaking interfaces, authentication, and production releases: record rollback conditions, recovery steps, compatibility period, and irreversible effects. Treat any missing item as a blocker; do not execute rollback on a human's behalf.

@@ -16,13 +16,11 @@ describes, plus the new `cavemem_offload` move.
   guard, consent-per-edit, and reversibility are all stated; no imperative for
   behavioral findings; no placeholders).
 
-## Install path
-`caveman tools skills install caveman-learn` (in `../../cli/src/index.ts`) writes this file
-into a repo's `.claude/skills/caveman-learn/SKILL.md` (Claude Code) or
-`~/.codex/skills/caveman-learn/SKILL.md` (Codex). The CLI **embeds a byte-identical copy**
-(`CAVEMAN_LEARN_SKILL_MD`) because the published CLI ships no sibling assets;
-`../../cli/tests/skills.runtime.mjs` asserts the embedded copy equals this canonical
-file (the drift guard). **Change this file and that constant together.**
+## Installation
+
+Use the public edition's installer. Its copy of this directory includes the
+tests. The [upstream CLI](https://github.com/JuliusBrussee/caveman/tree/c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97)
+maintains its own embedded copy and drift tests separately.
 
 ## Boundary (binding)
 The skill — using the agent's own file tools — is the ONLY thing that edits a user's
@@ -30,4 +28,4 @@ config. `caveman learn apply` stays read-only (it materializes candidates), and
 `caveman mem *` are mechanical store ops. The offload move enforces a net-token-negative
 gate and the never-make-the-agent-dumber guard before any trim.
 
-See ../../mem/CLAUDE.md (cavemem) · ../caveman-explore/SKILL.md (the packaging precedent)
+See [Caveman Explore](../caveman-explore/SKILL.md) for a related workflow.

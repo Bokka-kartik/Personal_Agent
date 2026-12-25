@@ -52,15 +52,15 @@ Do not claim that a harness automatically loads every nested instruction file.
 
 ### 3. Reuse the existing knowledge owners
 
-| Information | Existing ECC owner |
+| Information | Procedure or skill |
 |---|---|
 | Stable terminology and concept relationships | `context-and-decisions`, using the existing glossary or context role |
-| Hard-to-reverse decisions and rationale | `architecture-decision-records`, through the existing context handoff |
-| Cross-boundary machine-checkable interfaces | `contract-first` |
-| Documentation navigation and lifecycle | `living-docs-governance` |
+| Hard-to-reverse decisions and rationale | [Decisions](../docs-governance/references/handoffs.md#decisions), through the existing context handoff |
+| Cross-boundary machine-checkable interfaces | [Contracts](../docs-governance/references/handoffs.md#contracts) |
+| Documentation navigation and lifecycle | [Lifecycle](../docs-governance/references/handoffs.md#lifecycle) |
 | Affected consumers and boundary-change evidence | `change-impact` |
 
-Load the applicable skill when its work is needed; do not duplicate its method
+Read the applicable procedure or skill when its work is needed; do not duplicate its method
 here. Keep terminology in the relevant existing `CONTEXT.md` or equivalent,
 not in AGENTS. Frontend and backend in the same business context can share that
 glossary; UI-specific working rules may be local without creating a glossary per
@@ -69,7 +69,7 @@ page. Reuse existing contracts and ADRs by reference, not by copying their bodie
 ### 4. Maintain only the authorized records
 
 Within the user's requested module work, update the smallest missing local rules
-and confirmed context entries. Use `living-docs-governance` for affected navigation
+and confirmed context entries. Use [Lifecycle](../docs-governance/references/handoffs.md#lifecycle) for affected navigation
 and lifecycle updates, retaining its approval requirement for new top-level
 artifacts. Do not create empty files to meet a two-file quota. When implementation
 does not yet exist, label the boundary as confirmed design with code unverified;
@@ -123,8 +123,8 @@ delivers working rules and knowledge entry points, not a complete DDD conversion
 ## Related Skills
 
 - `context-and-decisions`
-- `architecture-decision-records`
-- `contract-first`
+- [Decisions](../docs-governance/references/handoffs.md#decisions)
+- [Contracts](../docs-governance/references/handoffs.md#contracts)
 - `change-impact`
-- `living-docs-governance`
+- [Lifecycle](../docs-governance/references/handoffs.md#lifecycle)
 - `docs-governance`

@@ -33,17 +33,30 @@ hooks:
 <!-- AUTO-GENERATED from SKILL.md.tmpl — do not edit directly -->
 <!-- Regenerate: bun run gen:skill-docs -->
 
-## Shared preamble (load first)
+## Check the external installation
 
-This skill follows gstack shared preamble `f8d13c870224` (Claims Need Evidence, ground rules, state root, completion status and AskUserQuestion pointer). A section or subsection here with a shared heading replaces the shared one. Unless the next line loaded that file: if your Read of that file, headed by this id, is still in context, do not read it again; otherwise Read `~/.claude/skills/gstack/autoplan/sections/preamble.md` in full before the command below.
+Read the [runtime requirements](../REQUIREMENTS.md#gstack) first. Verify the host supports the required hooks and check the external runtime before running any startup command.
 
-!`~/.claude/skills/gstack/bin/gstack-skill-load preamble ~/.claude/skills/gstack/autoplan/sections/preamble.md`
+```bash
+runtime="$HOME/.claude/skills/gstack"
+command -v bash && command -v bun &&
+  test -x "$runtime/bin/gstack-skill-load" &&
+  test -x "$runtime/bin/gstack-skill-start" &&
+  test -r "$runtime/autoplan/sections/preamble.md"
+```
 
-## Preamble (run first)
+If any prerequisite is missing, stop and identify it. Never bypass an unavailable hook or assume an incomplete phase passed.
 
-!`~/.claude/skills/gstack/bin/gstack-skill-load start --skill "autoplan" --model "claude"`
+## Shared preamble
 
-If the line above is not the start output, run this once; otherwise it already ran:
+Read the external preamble in full and verify its shared rules match the bundled [preamble](sections/preamble.md) before starting. Local overrides still apply. Run the following once.
+
+```bash
+~/.claude/skills/gstack/bin/gstack-skill-load preamble ~/.claude/skills/gstack/autoplan/sections/preamble.md &&
+  ~/.claude/skills/gstack/bin/gstack-skill-load start --skill "autoplan" --model "claude"
+```
+
+Only if the second command returned no start output, run this once.
 
 ```bash
 ~/.claude/skills/gstack/bin/gstack-skill-start --skill "autoplan" --model "claude"
@@ -378,8 +391,7 @@ Resolve this phase's source to absolute `<REVIEW_SKILL>`; load via its checkpoin
 - Phase 2.5 (DX scope only) requires the installed `plan-devex-review` skill.
 - Phase 3: `~/.claude/skills/gstack/plan-eng-review/SKILL.md`
 
-Use /autoplan's installed registry; resolve siblings from its discovered SKILL.md
-directory, never cwd/runtime assets. At entry to each applicable phase, verify
+Resolve phase reviewers from the external gstack installation above. The standalone public plan review does not implement the phase protocol. At entry to each applicable phase, verify
 the resolved sibling `SKILL.md` exists before loading its section. The host may
 supply the design and DX reviewers separately. If a required reviewer is absent,
 stop and report the blocked phase, missing skill and setup needed. Never substitute

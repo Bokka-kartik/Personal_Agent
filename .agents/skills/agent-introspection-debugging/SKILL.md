@@ -138,9 +138,9 @@ Good pattern:
 ## Integration with ECC
 
 - Use `verify-and-stop` after recovery if code was changed.
-- Use `continuous-learning-v2` when the failure pattern is worth turning into an instinct or later skill.
-- Use `council` when the issue is not technical failure but decision ambiguity.
-- Use `workspace-surface-audit` if the failure came from conflicting local state or repo drift.
+- For a recurring failure, propose a reusable check and document the reproduction steps.
+- For decision ambiguity, identify the alternatives and ask the decision owner.
+- For conflicting local state, compare the authorized checkout, revision and active configuration with the expected environment. Report drift without changing it.
 
 ## Output Standard
 
