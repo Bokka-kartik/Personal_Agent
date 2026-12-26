@@ -2,7 +2,15 @@ name: Skill checks
 
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
+    inputs:
+      overlap_base:
+        description: Git revision to compare with the checked-out tree
+        default: HEAD^
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -16,11 +24,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - name: Check skill format and validator
+          fetch-depth: 0
+      - name: Check skill format, overlap candidates and validator
+        env:
+          OVERLAP_BASE: ${{ github.event.pull_request.base.sha || github.event.before || inputs.overlap_base }}
         run: |
           python3 -m venv "$RUNNER_TEMP/skill-checks-venv"
           "$RUNNER_TEMP/skill-checks-venv/bin/python" -m pip install --disable-pip-version-check PyYAML==6.0.3
-          "$RUNNER_TEMP/skill-checks-venv/bin/python" scripts/check_skills.py
+          "$RUNNER_TEMP/skill-checks-venv/bin/python" scripts/check_skills.py --overlap-base "$OVERLAP_BASE"
           "$RUNNER_TEMP/skill-checks-venv/bin/python" -m unittest discover -s scripts -p 'test_*.py'
       - name: Smoke-test installer in a temporary directory
         shell: pwsh

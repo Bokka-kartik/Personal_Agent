@@ -84,6 +84,19 @@ class CatalogueTests(unittest.TestCase):
                 if "://" not in link:
                     self.assertTrue((path.parent / link).exists(), f"{path}: {link}")
 
+    def test_overlap_auditor_routes(self):
+        owner = SKILLS / "skill-overlap-auditor/SKILL.md"
+        for guide in (ROOT / "AGENTS.md", ROOT / "docs/skill-intents.md"):
+            links = re.findall(r"\]\(([^)#]+)", guide.read_text(encoding="utf-8"))
+            self.assertIn(owner, [(guide.parent / link).resolve() for link in links])
+        workflow = yaml.load((ROOT / ".github/workflows/skill-checks.yml").read_text(),
+                             Loader=yaml.BaseLoader)
+        steps = workflow["jobs"]["validate"]["steps"]
+        self.assertEqual(steps[0]["with"]["fetch-depth"], "0")
+        check = next(step for step in steps if "scripts/check_skills.py" in step.get("run", ""))
+        self.assertIn('--overlap-base "$OVERLAP_BASE"', check["run"])
+        self.assertIn("pull_request.base.sha", check["env"]["OVERLAP_BASE"])
+
     def test_delegation_routes(self):
         owner = SKILLS / "dispatching-parallel-agents" / "SKILL.md"
         for caller in ("writing-plans", "subagent-driven-development", "requesting-code-review"):

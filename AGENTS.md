@@ -14,6 +14,16 @@ This repository is the source of truth for reusable agent skills.
 - Prefer the smallest complete change. Preserve existing user changes.
 - Verify skill entry points and the installer after layout changes.
 
+## Skill additions and changes
+
+For every proposed or actual skill addition or material change, run the
+[Skill Overlap Auditor](.agents/skills/skill-overlap-auditor/SKILL.md)
+before finalizing. Include imports, changed methods, host metadata and
+routing in callers. Follow the [local checks](docs/project-setup.md#skill-checks-in-pull-requests)
+and return an audit for each affected skill even if the screen finds no
+match. Report unavailable evidence explicitly. Recommendations alone do
+not authorize edits to originals, custom skills, merges or removals.
+
 ## Before delegating
 
 Start in the main session. Define the outcome and proof, check for existing work, and reuse it. Launch nobody for a duplicate. Keep straightforward or dependent work here. Assess benefit and implementation risk separately.

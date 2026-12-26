@@ -38,6 +38,28 @@ Default to the main session alone. Keep straightforward or dependent work there.
 
 Keep reusable instructions in `.agents/skills/<name>/SKILL.md`. Use lowercase kebab-case for the folder and `name`, a nonempty YAML `description` that explains when to use the skill, and a nonempty instruction body. Keep templates and examples under other filenames because hosts can discover nested entries. The `ship` folder keeps its existing `gstack-ship` invocation name for compatibility. Put scope and restrictions near the start of a skill. Keep project-specific restrictions in that project's `AGENTS.md`.
 
-The **Skill checks** workflow validates every skill entry with `scripts/check_skills.py`, runs the `scripts/test_*.py` unit tests (for the skill validator, catalogue and review evidence checker), and previews (`-WhatIf`) and smoke-tests the PowerShell installer in a temporary directory. The smoke test verifies installed folder counts and `SKILL.md` hashes, confirms `review-judge/scripts/check_review_evidence.py` syncs with a matching hash and runs `--help`, and checks that re-running `sync-skills.ps1` preserves unrelated local files. It does not judge writing quality or run other bundled skill scripts. A restriction written in a skill guides the agent; it does not make a file read-only. Enforce hard no-edit rules with filesystem permissions or a separate changed-path check for an explicitly defined scope.
+The **Skill checks** workflow validates every skill entry with `scripts/check_skills.py`, runs the `scripts/test_*.py` unit tests (for the skill validator, catalogue and review evidence checker), and previews (`-WhatIf`) and smoke-tests the PowerShell installer in a temporary directory. The smoke test verifies installed folder counts and `SKILL.md` hashes, confirms `review-judge/scripts/check_review_evidence.py` syncs with a matching hash and runs `--help`, and checks that re-running `sync-skills.ps1` preserves unrelated local files. The workflow also runs the installed documentation audit. It does not judge writing quality. A restriction written in a skill guides the agent; it does not make a file read-only. Enforce hard no-edit rules with filesystem permissions or a separate changed-path check for an explicitly defined scope.
 
 To run the format check locally, use Python 3.10 or newer with `PyYAML==6.0.3` installed, then run `python scripts/check_skills.py` from the repository root.
+
+### Screening changes
+
+Run `python scripts/check_skills.py --overlap-base origin/main` from the
+repository root with a verified baseline. Use the common ancestor for a
+diverged branch. The comparison includes committed, staged, unstaged and
+non-ignored untracked skill files. Any change inside a skill folder flags
+its owner, including support-only changes. Check changes to external
+callers and the intent guide separately. The plain command checks format only.
+
+The workflow compares the PR merge checkout to its base commit, pushes to
+main to their previous tip, and manual runs to the supplied revision
+(default `HEAD^`, the last commit's parent). An unavailable revision fails
+the requested screen. Read the candidate blocks in the validation log.
+Text similarities and optional trigger, output and method labels suggest
+comparisons. They can miss synonyms or flag unrelated work.
+
+Follow the [Skill Overlap Auditor](../.agents/skills/skill-overlap-auditor/SKILL.md)
+for the semantic decision on every addition and material edit. CI runs
+only the offline screen. A passing check leaves semantic review pending.
+Installing the library copies the auditor instructions. The Git comparison
+is a repository check and requires this checkout.
