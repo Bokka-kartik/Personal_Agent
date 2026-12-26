@@ -8,6 +8,11 @@ import sys
 
 import yaml
 
+if __package__:
+    from .skill_overlap import Entry, screen
+else:
+    from skill_overlap import Entry, screen
+
 
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 FRONTMATTER = re.compile(r"\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\Z)", re.S)
@@ -15,7 +20,7 @@ FRONTMATTER = re.compile(r"\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\Z)", re.S)
 LEGACY_NAMES = {"ship": "gstack-ship"}
 
 
-def validate(root):
+def validate(root, *, entries=None):
     errors = []
     seen = {}
     count = 0
@@ -66,8 +71,11 @@ def validate(root):
         description = meta.get("description")
         if not isinstance(description, str) or not description.strip():
             errors.append(f"{entry}: expected a nonempty description string")
-        if not content[header.end():].strip():
+        body = content[header.end():].strip()
+        if not body:
             errors.append(f"{entry}: instructions after the front matter are empty")
+        if entries is not None and isinstance(description, str):
+            entries[skill.name] = Entry(entry, description.strip(), body)
 
     if count == 0:
         errors.append(f"{root}: no skills found")
@@ -77,13 +85,27 @@ def validate(root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", nargs="?", type=Path, default=Path(".agents/skills"))
-    count, errors = validate(parser.parse_args().root)
+    parser.add_argument("--overlap-base", metavar="REV",
+                        help="screen changes from a Git commit through the working tree")
+    args = parser.parse_args()
+    entries = {} if args.overlap_base is not None else None
+    count, errors = validate(args.root, entries=entries)
     for error in errors:
         print(error, file=sys.stderr)
     if errors:
         print(f"{len(errors)} error(s) across {count} skill folder(s).", file=sys.stderr)
+        if entries is not None:
+            print("Overlap screen unavailable: fix invalid entries first.", file=sys.stderr)
         return 1
     print(f"Validated {count} skill entries.")
+    if entries is not None:
+        try:
+            screen(args.root, args.overlap_base, entries)
+        except (OSError, ValueError) as exc:
+            print(f"Overlap screen unavailable: {exc}", file=sys.stderr)
+            return 1
+    else:
+        print("Format only. Overlap screen not run (supply --overlap-base REV).")
     return 0
 
 
