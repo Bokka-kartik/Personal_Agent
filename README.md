@@ -2,9 +2,12 @@
 
 **Keep your agent workflows in one place. Reuse them across projects without copying project rules.**
 
-This edition includes 119 skills for planning changes, reviewing code, verifying results and other development tasks. Describe the task and name the target project. Which skills load depends on your agent, its permissions and the project's own instructions.
+This edition includes 120 skills for planning changes, reviewing code, verifying results and other development tasks. Describe the task and name the target project. Which skills load depends on your agent, its permissions and the project's own instructions.
 
 The library provides guidance and supporting scripts. Your agent handles execution. Check the [runtime requirements](.agents/skills/REQUIREMENTS.md) before using workflows that need external tools or services.
+
+**[Open interactive walkthrough](docs/architecture/review.html)** · Trace a source review from the request to its evidence.
+On GitHub, select **Download raw file** (the down arrow), open the saved HTML in your browser and press **Play**. From a checkout, open `docs/architecture/review.html` directly. It runs offline.
 
 ## What you can ask for
 
@@ -19,27 +22,19 @@ The library provides guidance and supporting scripts. Your agent handles executi
 
 Ask your agent to review a diff without editing files. A useful report identifies the changed line, explains how a user can encounter the problem and names any behavior the reviewer could not verify.
 
-## From request to result
+<a id="from-request-to-result"></a>
 
-```mermaid
-sequenceDiagram
-    actor User
-    participant Agent as Coding agent
-    participant Skills as Personal_Agent
-    participant Repo as Target repository
-    participant Worker as Optional worker
-    User->>Agent: Describe the task and target
-    Agent->>Skills: Load the relevant workflow
-    Agent->>Repo: Check project rules, checkout, and scope
-    alt An authorised worker adds value
-        Agent->>Worker: Delegate bounded work using the chosen model
-        Worker-->>Agent: Return findings or changes
-        Agent->>Repo: Verify the worker result
-    else The lead can do the work directly
-        Agent->>Repo: Work within the approved scope
-    end
-    Agent-->>User: Return the result, evidence, and remaining gaps
-```
+## How it works
+
+For a pull request review, your agent finds the Review Judge skill, checks the target project's rules and pins the requested diff. The lead can trace the change alone or give an authorized worker an independent check. The lead verifies the evidence and reports any gaps.
+
+[Architecture notes and sources](docs/architecture/README.md)
+
+<details>
+<summary>Static architecture diagram</summary>
+
+<img src="docs/architecture/overview.svg" width="580" alt="A lead agent reads the skill library and the target diff, checks any worker findings and tool results, then returns a read-only report.">
+</details>
 
 ## Shared skills, local rules
 
