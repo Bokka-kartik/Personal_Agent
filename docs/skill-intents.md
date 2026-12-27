@@ -9,6 +9,7 @@ Match the requested output. Extra depth, a different voice or an additional chec
 | Find why software fails | [investigate-first](../.agents/skills/investigate-first/SKILL.md) | Agent run diagnosis uses `agent-introspection-debugging`. |
 | Prove a fix works | [verify-and-stop](../.agents/skills/verify-and-stop/SKILL.md) | Report current evidence and gaps. Stop before changing code or tests. |
 | Add coverage for working behavior | [add-test](../.agents/skills/add-test/SKILL.md) | Test-first implementation uses `test-driven-development`. Exploratory testing uses `qa`. |
+| Recommend a design system for a new interface | [ui-ux-pro-max](../.agents/skills/ui-ux-pro-max/SKILL.md) | Search the local catalogue for palette, typography and patterns. Use [Impeccable](../.agents/skills/impeccable/SKILL.md) for interface design or revision, [BMad UX Designer](../.agents/skills/bmad-agent-ux-designer/SKILL.md) for BMad deliverables and [Frontend Patterns](../.agents/skills/frontend-patterns/SKILL.md) for React or Next.js implementation. |
 | Explore ideas | [brainstorming](../.agents/skills/brainstorming/SKILL.md) | A startup viability interview uses `office-hours`. |
 | Write an implementation plan | [writing-plans](../.agents/skills/writing-plans/SKILL.md) | Preparing requirements and service constraints uses `product-capability`. |
 | Execute a plan | [executing-plans](../.agents/skills/executing-plans/SKILL.md) | Explicit delegation uses `subagent-driven-development`. |
