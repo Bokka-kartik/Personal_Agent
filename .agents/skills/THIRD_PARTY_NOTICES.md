@@ -151,6 +151,14 @@ Covers ehmo’s work adapted in `impeccable/reference/android.md` and `impeccabl
 
 [LICENSE](impeccable/platform-design-skills-LICENSE.txt)
 
+## UI/UX Pro Max
+
+[Next Level Builder v2.15.0 at `6232af2d96dd`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/6232af2d96dd32274d7fbbac67c3ae3f3fffc71d/.claude/skills/ui-ux-pro-max) - MIT
+
+The [ui-ux-pro-max](ui-ux-pro-max/SKILL.md) entry narrows the upstream trigger to catalogue recommendations and design tokens. The Python runtime, CSV tables, reference guides, [data provenance](ui-ux-pro-max/data/data-provenance.json) and [font license metadata](ui-ux-pro-max/data/google-font-licenses.json) are unchanged. No font files or icon artwork are bundled.
+
+[LICENSE](ui-ux-pro-max/LICENSE)
+
 ## Vercel Skills
 
 [vercel-labs/skills at `cf40f6eb937e`](https://github.com/vercel-labs/skills/tree/cf40f6eb937e8ec9212250622e95d59b276f6802) · MIT
