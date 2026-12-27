@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 524" width="1000" height="524"
+     role="img" aria-labelledby="title desc">
+  <title id="title">How Personal_Agent guides a pull request review</title>
+  <desc id="desc">The lead agent reads a skill and pins the target diff. It can work solo, delegate one independent check when authorized, and use a local script to verify changed lines. The lead checks the evidence and reports findings and gaps.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#45635f" d="M0 0 10 5 0 10Z"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; font-size: 19px; fill: #415462; text-anchor: middle }
+      .name { font-size: 23px; font-weight: 650; fill: #112638 }
+      .edge { stroke: #45635f; stroke-width: 2.2; fill: none; marker-end: url(#arrow) }
+      .node { fill: white; stroke: #788b93; stroke-width: 1.6 }
+      .icon { stroke: #006450; stroke-width: 2.3; fill: none; stroke-linecap: round; stroke-linejoin: round }
+      .optional { stroke-dasharray: 6 5 }
+      .light { fill: white }
+    </style>
+  </defs>
+  <rect width="1000" height="524" fill="#f6f9f9" rx="12"/>
+
+  <g id="request">
+    <text x="500" y="38" class="name">Review request</text>
+    <path class="edge" d="M500 50v54"/>
+    <text x="573" y="83">task + target</text>
+  </g>
+  <g id="skills">
+    <rect class="node" x="32" y="106" width="232" height="98" rx="8"/>
+    <path class="icon" d="M60 135v23h7v-23z M72 135v23 M78 136l6 21 6-2-6-21z"/>
+    <text class="name" x="168" y="154">Skill library</text>
+    <text x="148" y="183">SKILL.md + scripts</text>
+    <path class="edge" d="M368 155H267"/>
+    <text x="316" y="143">reads</text>
+  </g>
+  <g id="lead">
+    <rect x="368" y="106" width="264" height="98" rx="8" fill="#075f50"/>
+    <text class="name light" x="500" y="150">Lead agent</text>
+    <text class="light" x="500" y="180">Chooses the workflow</text>
+    <path class="edge" d="M500 204v110"/>
+    <text x="531" y="266">solo</text>
+  </g>
+  <g id="repository">
+    <rect class="node" x="736" y="106" width="232" height="98" rx="8"/>
+    <path class="icon" d="M754 139h11l4 5h13v16h-28z M754 146h28"/>
+    <text class="name" x="873" y="154">Target repo</text>
+    <text x="852" y="183">Rules + exact diff</text>
+    <path class="edge" d="M632 155h101"/>
+    <text x="682" y="143">pins</text>
+  </g>
+  <g id="delegation">
+    <path class="edge optional" d="M421 204v37q0 12-12 12H160q-12 0-12 12v49"/>
+    <text x="274" y="241">if useful and authorized</text>
+    <rect class="node optional" x="32" y="316" width="232" height="98" rx="8"/>
+    <text class="name" x="148" y="357">Optional worker</text>
+    <text x="148" y="387">Independent check</text>
+    <path class="edge" d="M264 365h101"/>
+    <text x="315" y="352">evidence</text>
+  </g>
+  <g id="checker">
+    <path class="edge optional" d="M579 204v37q0 12 12 12h249q12 0 12 12v49"/>
+    <text x="726" y="241">if available</text>
+    <rect class="node optional" x="736" y="316" width="232" height="98" rx="8"/>
+    <text class="name" x="852" y="357">Local checker</text>
+    <text x="852" y="387">Diff + line references</text>
+    <path class="edge" d="M736 365H635"/>
+    <text x="686" y="352">matches</text>
+  </g>
+  <g id="verification">
+    <rect x="368" y="316" width="264" height="98" rx="8" fill="#dff3ea" stroke="#146c5a" stroke-width="2"/>
+    <text class="name" x="500" y="357">Evidence review</text>
+    <text x="500" y="387">Lead verifies impact</text>
+    <path class="edge" d="M500 414v43"/>
+    <text class="name" x="500" y="490">Findings, checks and gaps</text>
+  </g>
+</svg>
