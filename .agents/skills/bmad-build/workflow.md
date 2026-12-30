@@ -6,7 +6,9 @@
 
 **CRITICAL:** If a step directs you to another snapshot file, read it fully and follow it. No exceptions.
 
-Subagents are optional and bounded: work in the main session by default; use at most one extra session across the whole task (earlier ones count) unless the user explicitly approves more. Where a step calls for more, do that work inline.
+These limits override every step and handoff. Default to inline work. Only the task lead starts with at most one extra session unless the user explicitly approves more. A worker uses only its assigned `remaining_sessions` (default zero). Count earlier launches and reservations across all steps, accounts and models.
+
+Before any launch follow `dispatching-parallel-agents` from the installed library. Reserve capacity for required independent review first. Charge each launch plus its exclusive descendant allocation before dispatch and pass that allocation explicitly, zero for reviewers. If the budget, policy or verified route is unavailable, work inline. If independence is required and unavailable, HALT and report the blocked check.
 If you need an explicit user instruction to run them, ask once now for the whole workflow run.
 
 ## READY FOR DEVELOPMENT STANDARD

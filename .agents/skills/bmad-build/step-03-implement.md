@@ -24,7 +24,7 @@ Capture `baseline_revision` (current HEAD, or `NO_VCS` if version control is una
 
 Change `{plan_file}` status to `in-progress` in the frontmatter before starting implementation.
 
-Execute the implementation handoff below: substitute the runtime placeholders (e.g. `{plan_file}`) into it, then follow it verbatim.
+Use the workflow's reservation for this launch. Substitute `{plan_file}` and `{remaining_sessions}` (only the share reserved for descendants, normally 0) in the prompt, then follow the handoff verbatim. If no launch is authorized or a custom handoff cannot carry the limit, implement inline instead.
 
 {{ workflow.implementation_handoff }}
 

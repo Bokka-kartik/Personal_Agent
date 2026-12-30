@@ -20,10 +20,16 @@ Allow at most **one additional session** beyond the main session by default. Cou
 
 Before exceeding the budget, ask the user to explicitly approve **how many additional sessions and why**. Wait for that approval. Never delegate the budget decision to a worker. An explicitly approved stress test may use its own stated budget for that test only.
 
+Only the task lead establishes the total. Keep one record across all branches, accounts, models and retries. Protect slots needed for mandatory independent review before allocating optional work.
+
+- Serialize reservations before launching even a parallel batch. For a child allowed `n` further sessions, subtract `1 + n` from the parent's unreserved balance. Give the child only `remaining_sessions=n` and the approved purposes and constraints. Default to `n=0`. Never give siblings the same slots.
+- Repeat at every depth within that allocation. A worker cannot grant itself the task default. Treat missing, invalid or unverifiable allocations as zero. Keep reservations through restarts and reconcile actual launches with the lead before releasing any proven unused slots. Never refund a launched session.
+- At zero, work inline when permitted. If independence is required, return `blocked`. Report usage and blockers to the lead. A plan, a model change or fresh account capacity cannot authorize a launch.
+
 ## Choose a model only for justified work
 
 1. **Filter first.** Intersect user, repository and host permissions with what the runtime exposes and what is authorized to receive the data (including inherited context) and use the required tools. Honor every provider, account, model, checkout and permission limit. A connected account grants no authority.
-2. **Compare eligible options.** Consider complexity, context size, tools, risk and how easily errors can be caught. Choose the lightest model likely to pass the check reliably. Minimize expected effort and cost including retries and review. Use trusted capability and cost evidence where available. State uncertainty instead of inventing prices or rankings.
+2. **Compare eligible options.** Apply the [host routing checks](references/task-fit.md) for each new child. Follow the owner's authorized account order, checking current five-hour capacity separately from session permission. On the first eligible instance, choose the lightest reliable model for the inputs, tools and risk. Respect any required model capability. Minimize expected effort and cost including retries and review. Use trusted capability and cost evidence where available. State uncertainty instead of inventing prices or rankings.
 3. **Record the decision.** Before launch, tell the user the planned session total and each worker's purpose, result and check. Record the bounded task, delegation benefit, exact provider instance and model, one sentence explaining sufficiency, allowed scope and acceptance check.
 4. **Target and verify.** Follow the [host checks and examples](references/task-fit.md). Explicitly target the chosen instance and model and verify both against the actual child run. Report unsupported targeting, missing evidence or mismatches. Never claim an unverified route succeeded or rely on its output.
 
@@ -37,7 +43,7 @@ Before dispatch, distinguish the worker's starting directory from the target rep
 
 For an uncommitted review, specify the working-tree diff against the target checkout's verified `HEAD` (`git diff HEAD -- <paths>`). `main..HEAD` omits uncommitted changes.
 
-Provide the relevant context, scope, constraints and expected evidence. Keep shared edits and dependent work together. Run only independent work in parallel. Instruct workers to return blockers to the coordinator without launching anyone else.
+Provide the relevant context, scope, constraints, explicit descendant allocation and expected evidence. Keep shared edits and dependent work together. Run only independent work in parallel. Forward no credentials. A worker may subdivide only its reserved share for approved purposes.
 
 ## Decide what to integrate
 

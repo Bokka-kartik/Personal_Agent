@@ -86,5 +86,5 @@ walkthrough_after = ""
 
 # How one unattended worker is started. Lands in references/unattended.md, The loop.
 unattended_worker = """
-A worker is a separate agent session that can launch subagents of its own, because the run's review needs them: the host's headless or background session, or a subagent where the host lets subagents nest. Start one worker at a time, since every run needs a clean working tree and commits to it, and wait for it to end. Where the host offers no such session, invoke `bmad-build-auto` in this one, one ticket per invocation.\
+Before starting a worker, follow `dispatching-parallel-agents`. Reserve one session plus any approved descendants from the same task budget. Include `remaining_sessions={remaining_sessions}` in the ticket instruction, substituting only that worker's descendant allocation (normally 0). Wait for it to finish. If no worker can be reserved or targeted, invoke `bmad-build-auto` inline with the existing budget, one ticket at a time. Required independent review still needs its own session.\
 """

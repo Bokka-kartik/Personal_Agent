@@ -33,11 +33,13 @@ Stop if the intent left out something the user would notice in the result. Recor
 {% if workflow.route != "oneshot" %}
 #### Full (`route: full`, or a legacy plan with no route)
 
-Substitute the runtime placeholders (e.g. `{plan_file}`) into the implementation handoff below, then follow it verbatim. Do not add parent-authored goal restatements, file lists, ownership boundaries, or acceptance criteria to the handoff — the plan is the subagent's sole source of truth. If the handoff conflicts with the plan, HALT with status `blocked` and blocking condition `handoff conflicts with plan`, and include both conflicting passages.
+Use the workflow's reservation for this launch. Substitute `{plan_file}` and `{remaining_sessions}` (only the share reserved for descendants, normally 0) in the prompt, then follow the handoff verbatim. If no launch is authorized or a custom handoff cannot carry the limit, implement inline from the plan and continue to Both routes.
+
+Do not add parent-authored goal restatements, file lists, ownership boundaries, or acceptance criteria to the handoff — the plan is the subagent's sole source of truth. If the handoff conflicts with the plan, HALT with status `blocked` and blocking condition `handoff conflicts with plan`, and include both conflicting passages.
 
 {{ workflow.implementation_handoff }}
 
-Invoke the subagent **synchronously** and wait for it to return in this same turn — do not background/detach it (`run_in_background`) or end your turn to await a notification (see workflow.md → Subagents). Resume at "Verify" only after it returns. If the platform allows, keep the subagent available for re-engagement after it returns — step-04 may send it review fixes.
+If delegated, invoke the subagent **synchronously** and wait for it to return in this same turn — do not background/detach it (`run_in_background`) or end your turn to await a notification (see workflow.md → Subagents). Resume at "Verify" only after it returns. If the platform allows, keep the subagent available for re-engagement after it returns — step-04 may send it review fixes.
 
 {% endif %}
 ### Both routes

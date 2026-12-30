@@ -34,9 +34,9 @@ If anything appears below, follow it as the final terminal instruction before ex
 
 ## Subagents
 
-These rules override every step and handoff. Work in the main session by default. Use at most one extra session across the whole task, including earlier sessions, unless the user explicitly approves more.
+These rules override every step and handoff. Default to inline work. Only the task lead starts with at most one extra session unless the user explicitly approves more. A worker uses only its assigned `remaining_sessions` (default zero). Count earlier launches and reservations across all steps, accounts and models.
 
-When a subagent is unavailable or the session budget is exhausted, apply the rule for the work that cannot be delegated.
+Before any launch follow `dispatching-parallel-agents` from the installed library. Reserve capacity for required independent review first. Charge each launch plus its exclusive descendant allocation before dispatch and pass that allocation explicitly, zero for reviewers. If the budget, policy or verified route is unavailable, apply the rule below.
 
 | Work | Action |
 | --- | --- |
