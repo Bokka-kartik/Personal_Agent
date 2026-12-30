@@ -1,11 +1,11 @@
 # Project setup
 
-Run the [installer](../sync-skills.ps1) to sync the library to the current user's `.agents/skills` directory. A custom `-Target` keeps the installation separate. The script copies skill folders, supporting scripts and [license notices](../.agents/skills/THIRD_PARTY_NOTICES.md). It refuses linked entries and preserves unrelated files. It skips excluded names and, in a git checkout, ignored files, and prints what it skipped. Use an empty destination for an exact installation. Keep passwords, keys and personal data outside the source directory. File name filters cannot detect sensitive content inside ordinary documents.
+Run the [installer](../sync-skills.ps1) to sync the library to the current user's `.agents/skills` directory. A custom `-Target` keeps the installation separate. The script copies skill folders, supporting scripts and [license notices](../.agents/skills/THIRD_PARTY_NOTICES.md). It refuses symbolic links, reparse points and hard-linked files. It preserves unrelated files. It skips excluded names and, in a git checkout, ignored files, and prints what it skipped. Use an empty destination for an exact installation. Keep passwords, keys and personal data outside the source directory. File name filters cannot detect sensitive content inside ordinary documents.
 
-- The installer records each file it wrote in `.sync-manifest` in the target. A later run updates files you have not changed.
+- The installer records each file it wrote in `.sync-manifest` in the target. A later run skips identical files and checks planned destinations again after confirmation. Avoid editing during sync. A failure during copying can leave a partial refresh.
 - If a target file differs from the library and is not an unchanged earlier install, the run lists it and copies nothing. `-Force` overwrites these files. An install made before the manifest existed may need `-Force` once, so check the list first.
-- Files installed earlier but no longer in the library are reported. Remove them yourself if you want to.
-- `-Skill name1,name2` installs only those skill folders, plus the top-level license, notice and requirements files. Skills link to sibling skills, so include the ones they link to.
+- Sync reports previously recorded files missing from the source and extra skill entries, including those from before the first manifest. It leaves them in place. Check for local work before retiring an old entry. An invalid or conflicting `.sync-manifest` stops the sync even with `-Force`.
+- `-Skill name1,name2` copies the requested skills, top-level files and shared licenses and notices. Other folders can contain attribution files without an installed skill entry. Skills link to sibling skills, so include the ones they link to.
 - `-WhatIf` creates nothing and lists the files that would be overwritten.
 
 ## Use the same skill library across clients

@@ -49,9 +49,9 @@ Review the skills and scripts before installing them. In PowerShell, preview the
 .\sync-skills.ps1
 ```
 
-The default destination is `%USERPROFILE%\.agents\skills`. Use `-Target` to choose a different directory. Use `-Skill` to install only some skill folders, for example `-Skill review-judge,add-test`. Skills can link to sibling skills, so include those too.
+The default destination is `%USERPROFILE%\.agents\skills`. Use `-Target` to choose a different directory. Use `-Skill` to select skill entries and include shared license files, for example `-Skill review-judge,add-test`. Skills can link to sibling skills, so include those too.
 
-The installer records what it wrote in `.sync-manifest` at the destination. If you changed a file there, it lists the file and copies nothing. Save your change, then rerun with `-Force` to overwrite. Unrelated files are kept. Files removed from the library are reported, not deleted.
+The installer records what it wrote in `.sync-manifest` at the destination. If you changed a file there, it lists the file and copies nothing. Save your change, then rerun with `-Force` to overwrite. Unrelated files are kept. Sync reports previously tracked files and extra skill entries without deleting them.
 
 [Project setup](docs/project-setup.md) · [Skill selection examples](docs/skill-intents.md) · [Repository rules](AGENTS.md)
 
