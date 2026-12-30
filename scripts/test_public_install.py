@@ -52,6 +52,24 @@ class PublicInstallTests(unittest.TestCase):
                         compat.index("node scripts/ci/validate-skill-host-compat.js"))
         self.assertTrue((LIB / "REQUIREMENTS.md").is_file())
 
+    def test_unattended_build_without_a_required_reviewer_blocks(self):
+        skill = LIB / "bmad-build-auto"
+        workflow = (skill / "workflow.md").read_text(encoding="utf-8")
+        policy = workflow.split("## Subagents\n", 1)[1].split("\n## ", 1)[0]
+        review = (skill / "step-04-review.md").read_text(encoding="utf-8")
+
+        # The workflow overrides step instructions when no authorized session is available.
+        self.assertNotRegex(policy, r"(?i)(do not|never) halt for missing subagents")
+        actions = dict(re.findall(r"^\|\s*([^|\n]+?)\s*\|\s*([^|\n]+?)\s*\|$", policy, re.M))
+        required = actions["Required independent review"]
+        for rule in (required, review.split("### Classify", 1)[0]):
+            self.assertIn("HALT", rule)
+            self.assertIn("`blocked`", rule)
+            self.assertIn("`required independent review unavailable`", rule)
+            self.assertRegex(rule, r"(?i)do not finalize or commit")
+        self.assertNotIn("inline", required.lower())
+        self.assertIn("inline", actions["Other work"].lower())
+
     def test_graphify_detection_does_not_install_software(self):
         setup = (LIB / "graphify/references/pipeline-setup.md").read_text(encoding="utf-8")
         detect = setup.split("```bash\n", 1)[1].split("```", 1)[0]
