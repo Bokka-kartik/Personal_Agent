@@ -6,8 +6,8 @@ This edition includes 106 skills for planning changes, reviewing code, verifying
 
 The library provides guidance and supporting scripts. Your agent handles execution. Check the [runtime requirements](.agents/skills/REQUIREMENTS.md) before using workflows that need external tools or services.
 
-**[Open interactive walkthrough](docs/architecture/review.html)** · Trace a source review from the request to its evidence.
-On GitHub, select **Download raw file** (the down arrow), open the saved HTML in your browser and press **Play**. From a checkout, open `docs/architecture/review.html` directly. It runs offline.
+**[Open interactive walkthrough](Docs/Architecture/Review.html)** · Trace a source review from the request to its evidence.
+On GitHub, select **Download raw file** (the down arrow), open the saved HTML in your browser and press **Play**. From a checkout, open `Docs/Architecture/Review.html` directly. It runs offline.
 
 ## What you can ask for
 
@@ -28,12 +28,34 @@ Ask your agent to review a diff without editing files. A useful report identifie
 
 For a pull request review, your agent finds the Review Judge skill, checks the target project's rules and pins the requested diff. The lead can trace the change alone or give an authorized worker an independent check. The lead verifies the evidence and reports any gaps.
 
-[Architecture notes and sources](docs/architecture/README.md)
+```mermaid
+sequenceDiagram
+    actor You
+    participant Agent
+    participant Rules as AGENTS.md
+    participant Library as Skill library
+    participant Project as Target project
+    You->>Agent: Describe the task
+    Agent->>Rules: Read the rules
+    Agent->>Library: Find the matching skill
+    Library-->>Agent: SKILL.md, plus reference files if needed
+    Agent->>Project: Read files and do the work
+    opt Commit, push, merge or delete
+        Agent->>You: Ask for approval
+        You-->>Agent: Approve
+    end
+    Project-->>Agent: Results of checks
+    Agent->>You: Report what was done and what was not checked
+```
+
+Changes to the library are logged in the [skill audit log](Docs/Audit/README.md).
+
+[Architecture notes and sources](Docs/Architecture/README.md)
 
 <details>
 <summary>Static architecture diagram</summary>
 
-<img src="docs/architecture/overview.svg" width="580" alt="A lead agent reads the skill library and the target diff, checks any worker findings and tool results, then returns a read-only report.">
+<img src="Docs/Architecture/Overview.svg" width="580" alt="A lead agent reads the skill library and the target diff, checks any worker findings and tool results, then returns a read-only report.">
 </details>
 
 ## Shared skills, local rules
@@ -53,7 +75,7 @@ The default destination is `%USERPROFILE%\.agents\skills`. Use `-Target` to choo
 
 The installer records what it wrote in `.sync-manifest` at the destination. If you changed a file there, it lists the file and copies nothing. Save your change, then rerun with `-Force` to overwrite. Unrelated files are kept. Sync reports previously tracked files and extra skill entries without deleting them.
 
-[Project setup](docs/project-setup.md) · [Skill selection examples](docs/skill-intents.md) · [Repository rules](AGENTS.md)
+[Project setup](Docs/ProjectSetup.md) · [Skill selection examples](Docs/SkillIntents.md) · [Repository rules](AGENTS.md)
 
 ## Licensing
 

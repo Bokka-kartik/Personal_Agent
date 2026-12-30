@@ -9,9 +9,9 @@ import sys
 import yaml
 
 if __package__:
-    from .skill_overlap import Entry, screen
+    from .skill_overlap import Entry, screen, unrecorded
 else:
-    from skill_overlap import Entry, screen
+    from skill_overlap import Entry, screen, unrecorded
 
 
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
@@ -113,7 +113,11 @@ def main():
     print(f"Validated {count} skill entries.")
     if entries is not None:
         try:
-            screen(args.root, args.overlap_base, entries)
+            commit, changed = screen(args.root, args.overlap_base, entries)
+            missing = unrecorded(args.root, commit, changed)
+            if missing:
+                print(f"No new audit record in Docs/Audit/ for: {', '.join(missing)}", file=sys.stderr)
+                return 1
         except (OSError, ValueError) as exc:
             print(f"Overlap screen unavailable: {exc}", file=sys.stderr)
             return 1

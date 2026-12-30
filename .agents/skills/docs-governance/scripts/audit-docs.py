@@ -649,7 +649,7 @@ def check_orphans(root: Path, files: list[Path], report: Report) -> None:
     candidates = [
         path
         for path in files
-        if "docs" in path.relative_to(root).parts
+        if any(part.casefold() == "docs" for part in path.relative_to(root).parts[:-1])
         and "templates" not in path.relative_to(root).parts
         and path.name != "README.md"
     ]
@@ -668,7 +668,7 @@ def check_orphans(root: Path, files: list[Path], report: Report) -> None:
             + ", ".join(orphans)
         )
     else:
-        report.ok("No possible orphan documents found under docs/")
+        report.ok("No possible orphan documents found in documentation directories")
 
 
 def check_spine(

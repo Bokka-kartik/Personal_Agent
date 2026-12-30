@@ -41,21 +41,22 @@ class Entry:
             (line for line in self.body.splitlines() if line.strip() and not line.startswith("#")), "")
 
 
-def changes(root, base):
-    def git(*args):
-        result = subprocess.run(["git", *args], cwd=root, capture_output=True)
-        if result.returncode:
-            raise ValueError(result.stderr.decode(errors="replace").strip() or "Git failed")
-        return result.stdout.decode("utf-8")
+def git(root, *args):
+    result = subprocess.run(["git", *args], cwd=root, capture_output=True)
+    if result.returncode:
+        raise ValueError(result.stderr.decode(errors="replace").strip() or "Git failed")
+    return result.stdout.decode("utf-8")
 
+
+def changes(root, base):
     if not base.strip():
         raise ValueError("expected a Git baseline")
-    commit = git("rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}").strip()
+    commit = git(root, "rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}").strip()
     # Compare the validated tree, including staged, unstaged and new local files.
-    diff = git("diff", "--no-renames", "--relative", "--name-status", "-z", commit, "--", ".")
+    diff = git(root, "diff", "--no-renames", "--relative", "--name-status", "-z", commit, "--", ".")
     fields = diff.split("\0")[:-1]
     paths = dict(zip(fields[1::2], fields[::2]))
-    for path in git("ls-files", "--others", "--exclude-standard", "-z", "--", ".").split("\0")[:-1]:
+    for path in git(root, "ls-files", "--others", "--exclude-standard", "-z", "--", ".").split("\0")[:-1]:
         paths[path] = "A"
     changed = {}
     for path, status in sorted(paths.items()):
@@ -63,6 +64,49 @@ def changes(root, base):
         if relative:
             changed.setdefault(folder, {})[relative] = status
     return commit, changed
+
+
+def audit_records(text):
+    """The heading and date identify a record even if its file or prose changes."""
+    for block in re.split(r"(?m)^##[ \t]+", text)[1:]:
+        lines = block.strip().splitlines()
+        if len(lines) < 3:
+            continue
+        stamp, separator, names = lines[1].partition("·")
+        if separator and re.fullmatch(r"\d{4}-\d{2}-\d{2}", stamp.strip()):
+            yield (lines[0].strip(), stamp.strip()), re.findall(r"`([a-z0-9-]+)`", names)
+
+
+def unrecorded(root, commit, changed):
+    """Only new dated records count. Repositories without a log can opt in."""
+    project = root.resolve().parents[1]
+    folder = project / "Docs/Audit"
+    readme = folder / "README.md"
+    previous = git(project, "ls-tree", "-r", "-z", "--name-only", commit, "--", "Docs/Audit").split("\0")[:-1]
+    if not previous and not folder.exists():
+        return []
+    if any(p.is_symlink() for p in (folder.parent, folder, readme)) or not readme.is_file():
+        raise ValueError("Expected a regular Docs/Audit/README.md")
+    if not changed:
+        return []
+
+    history = set()
+    for name in previous:
+        if name.endswith(".md") and name != "Docs/Audit/README.md":
+            before = git(project, "show", f"{commit}:./{name}")
+            history.update(key for key, _ in audit_records(before))
+
+    recorded = set()
+    for name in changes(folder.parent, commit)[1].get("Audit", {}):
+        path = folder / name
+        if path.parent != folder or path.suffix != ".md" or path == readme or not path.is_file():
+            continue
+        if path.is_symlink():
+            raise ValueError("Expected a regular audit record file")
+        for key, names in audit_records(path.read_text(encoding="utf-8")):
+            if key not in history:
+                recorded.update(names)
+    return sorted(changed.keys() - recorded)
 
 
 def words(text):
@@ -168,3 +212,4 @@ def screen(root, base, entries):
         print(f"  Unique contribution to verify: {brief(idea) or 'unknown'}")
         print(f"  Evidence: {', '.join(evidence)}")
         print("  Semantic review pending. Check methods, metadata and callers.")
+    return commit, changed

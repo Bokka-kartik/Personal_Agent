@@ -30,6 +30,8 @@ graphify-out/
 # Local notes and test output
 /docs/user-*.md
 /docs/learning/
+/Docs/user-*.md
+/Docs/learning/
 private/
 personal/
 private-notes/

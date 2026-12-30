@@ -86,22 +86,22 @@ class CatalogueTests(unittest.TestCase):
                     self.assertFalse((SKILLS / name / "SKILL.md").exists(), name)
 
     def test_routing_links(self):
-        for path in [ROOT / "AGENTS.md", ROOT / "docs" / "skill-intents.md",
-                     ROOT / "docs" / "project-setup.md"]:
+        for path in [ROOT / "AGENTS.md", ROOT / "Docs" / "SkillIntents.md",
+                     ROOT / "Docs" / "ProjectSetup.md"]:
             for link in re.findall(r"\]\(([^)#]+)", path.read_text(encoding="utf-8")):
                 if "://" not in link:
                     self.assertTrue((path.parent / link).exists(), f"{path}: {link}")
 
     def test_overlap_auditor_routes(self):
         owner = SKILLS / "skill-overlap-auditor/SKILL.md"
-        for guide in (ROOT / "AGENTS.md", ROOT / "docs/skill-intents.md"):
+        for guide in (ROOT / "AGENTS.md", ROOT / "Docs/SkillIntents.md"):
             links = re.findall(r"\]\(([^)#]+)", guide.read_text(encoding="utf-8"))
             self.assertIn(owner, [(guide.parent / link).resolve() for link in links])
         workflow = yaml.load((ROOT / ".github/workflows/skill-checks.yml").read_text(),
                              Loader=yaml.BaseLoader)
         steps = workflow["jobs"]["validate"]["steps"]
         self.assertEqual(steps[0]["with"]["fetch-depth"], "0")
-        check = next(step for step in steps if "scripts/check_skills.py" in step.get("run", ""))
+        check = next(step for step in steps if "Scripts/check_skills.py" in step.get("run", ""))
         self.assertIn('--overlap-base "$OVERLAP_BASE"', check["run"])
         self.assertIn("pull_request.base.sha", check["env"]["OVERLAP_BASE"])
 

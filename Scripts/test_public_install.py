@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,6 +13,20 @@ LIB = ROOT / ".agents/skills"
 
 
 class PublicInstallTests(unittest.TestCase):
+    def test_orphan_check_covers_both_document_directory_spellings(self):
+        for folder in ("docs", "Docs"):
+            with self.subTest(folder=folder), tempfile.TemporaryDirectory() as tmp:
+                docs = Path(tmp) / folder
+                docs.mkdir()
+                (docs / "Unlinked.md").write_text("# Unlinked\n")
+                result = subprocess.run(
+                    [sys.executable, "-B", LIB / "docs-governance/scripts/audit-docs.py",
+                     "--root", tmp, "--scope", "artifacts"],
+                    capture_output=True, encoding="utf-8", env=dict(os.environ, PYTHONUTF8="1"),
+                )
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(f"{folder}/Unlinked.md", result.stdout)
+
     def test_documentation_audit(self):
         result = subprocess.run(
             [sys.executable, "-B", LIB / "docs-governance/scripts/audit-docs.py",

@@ -5,10 +5,11 @@ This repository is the source of truth for reusable agent skills.
 ## Rules
 
 - Keep instructions vendor-neutral.
-- When the user asks which skill applies, when or why it is selected, or whether to delegate, consult the [skill intent guide](docs/skill-intents.md) first. Open the canonical skill if you need execution instructions or details the guide does not cover.
+- When the user asks which skill applies, when or why it is selected, or whether to delegate, consult the [skill intent guide](Docs/SkillIntents.md) first. Open the canonical skill if you need execution instructions or details the guide does not cover.
 - Put reusable behavior in `.agents/skills/<name>/SKILL.md`.
 - Keep one selectable entry for each task and deliverable. Extend its methods in ordinary references. Check descriptions, triggers, host metadata and callers before adding a skill.
 - Keep every `SKILL.md` at 200 lines or fewer. Put detail in the skill's reference files.
+- Name new folders and documents in PascalCase, such as `Docs/Audit` and `SkillIndex.md`. Keep names that tools expect as they are: `.agents/`, `.github/`, `README.md`, `AGENTS.md`, `SKILL.md`, skill folders and their subfolders, and script files.
 - Preserve each skill's supporting files and licenses.
 - Keep personal records, media, credentials, keys and other sensitive material out of the library. Do not inspect, copy or move such files.
 - Do not store credentials in this repository.
@@ -16,7 +17,7 @@ This repository is the source of truth for reusable agent skills.
 - Follow the [command and edit safeguards](.agents/skills/REQUIREMENTS.md#command-and-edit-safeguards). Before a destructive command, say exactly what it affects and wait for approval.
 - When the user limits which files or folders may change, stay inside that scope and ask before editing outside it.
 - Verify skill entry points and the installer after layout changes.
-- After adding, renaming or re-describing a skill, run `python scripts/build_skill_index.py`.
+- After adding, renaming or re-describing a skill, run `python Scripts/build_skill_index.py`.
 
 ## Owner rules
 
@@ -26,23 +27,29 @@ These override any skill text that says otherwise.
 - Ask before deleting files, branches or worktrees. Name exactly what will go.
 - A skill that calls for subagents follows the [session budget](#before-delegating). Otherwise do the work in the main session.
 - One skill per job. Fold a useful method into the existing owner instead of adding a rival.
-- Pick skills yourself. The user should not have to name them. If the right one is not obvious, search the [skill index](docs/skill-index.md).
+- Pick skills yourself. The user should not have to name them. If the right one is not obvious, search the [skill index](Docs/SkillIndex.md).
 
 ## Skill additions and changes
 
 For every proposed or actual skill addition or material change, run the
 [Skill Overlap Auditor](.agents/skills/skill-overlap-auditor/SKILL.md)
 before finalizing. Include imports, changed methods, host metadata and
-routing in callers. Follow the [local checks](docs/project-setup.md#skill-checks-in-pull-requests)
+routing in callers. Follow the [local checks](Docs/ProjectSetup.md#skill-checks-in-pull-requests)
 and return an audit for each affected skill even if the screen finds no
 match. Report unavailable evidence explicitly. Recommendations alone do
 not authorize edits to originals, custom skills, merges or removals.
+
+When a new skill overlaps an existing one, propose the combined skill and wait
+for approval. The implementer records each changed skill in a new dated
+[audit entry](Docs/Audit/README.md), including additions, removals, both
+sides of a rename or consolidation, body edits, metadata and supporting files.
+One entry may cover several skills. Review alone leaves the log unchanged.
 
 ## Before delegating
 
 Start in the main session. Define the outcome and proof, check for existing work, and reuse it. Launch nobody for a duplicate. Keep straightforward or dependent work here. Assess benefit and implementation risk separately.
 
-Apply the [triage and session budget](.agents/skills/dispatching-parallel-agents/SKILL.md) before any launch, including reviews and retries. Tell the user the planned count and purpose first. Allow at most one justified additional session across the whole task unless the user explicitly approves how many more and why. Follow [Parallel agent worktrees](docs/project-setup.md#parallel-agent-worktrees) for dispatch, integration and cleanup.
+Apply the [triage and session budget](.agents/skills/dispatching-parallel-agents/SKILL.md) before any launch, including reviews and retries. Tell the user the planned count and purpose first. Allow at most one justified additional session across the whole task unless the user explicitly approves how many more and why. Follow [Parallel agent worktrees](Docs/ProjectSetup.md#parallel-agent-worktrees) for dispatch, integration and cleanup.
 
 ## GitHub issues and pull requests
 
@@ -72,4 +79,4 @@ These instructions apply to agents working in this repository. GitHub does not e
 
 ## Global install
 
-Run `sync-skills.ps1` to install the canonical library into the current user's `.agents/skills` directory. See [Project setup](docs/project-setup.md) for skill reuse and review.
+Run `sync-skills.ps1` to install the canonical library into the current user's `.agents/skills` directory. See [Project setup](Docs/ProjectSetup.md) for skill reuse and review.

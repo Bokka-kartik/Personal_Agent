@@ -16,7 +16,7 @@ Some skills call separately installed tools, including BMad project tooling and 
 
 ## Review and branch workflow
 
-1. Use [Review Judge](../.agents/skills/review-judge/SKILL.md) for code changes. Keep reviews read-only over the requested diff and validate findings against changed lines with [the evidence check](../.agents/skills/review-judge/references/evidence-check.md). See the [intent catalogue](skill-intents.md) for plan review, diagnosis, proof and other boundaries.
+1. Use [Review Judge](../.agents/skills/review-judge/SKILL.md) for code changes. Keep reviews read-only over the requested diff and validate findings against changed lines with [the evidence check](../.agents/skills/review-judge/references/evidence-check.md). See the [intent catalogue](SkillIntents.md) for plan review, diagnosis, proof and other boundaries.
 2. Follow your project's branch naming conventions. Use [Caveman Commit](../.agents/skills/caveman-commit/SKILL.md) to split changes, write messages that satisfy the project's hooks and commit when asked.
 
 ## Parallel agent worktrees
@@ -44,18 +44,23 @@ Default to the main session alone. Keep straightforward or dependent work there.
 
 Keep reusable instructions in `.agents/skills/<name>/SKILL.md`. Use lowercase kebab-case for the folder and `name`, a nonempty YAML `description` that explains when to use the skill, and a nonempty instruction body of 200 lines or fewer in total. Keep templates and examples under other filenames because hosts can discover nested entries. Put scope and restrictions near the start of a skill. Keep project-specific restrictions in that project's `AGENTS.md`.
 
-The **Skill checks** workflow validates every skill entry with `scripts/check_skills.py`, runs the `scripts/test_*.py` unit tests (for the skill validator, catalogue and review evidence checker), and previews (`-WhatIf`) and smoke-tests the PowerShell installer in a temporary directory. The smoke test verifies installed folder counts and `SKILL.md` hashes, confirms `review-judge/scripts/check_review_evidence.py` syncs with a matching hash and runs `--help`, and checks that re-running `sync-skills.ps1` preserves unrelated local files. The workflow also runs the installed documentation audit. It does not judge writing quality. A restriction written in a skill guides the agent; it does not make a file read-only. Enforce hard no-edit rules with filesystem permissions or a separate changed-path check for an explicitly defined scope.
+The **Skill checks** workflow validates every skill entry with `Scripts/check_skills.py`, runs the `Scripts/test_*.py` unit tests (for the skill validator, catalogue and review evidence checker), and previews (`-WhatIf`) and smoke-tests the PowerShell installer in a temporary directory. The smoke test verifies installed folder counts and `SKILL.md` hashes, confirms `review-judge/scripts/check_review_evidence.py` syncs with a matching hash and runs `--help`, and checks that re-running `sync-skills.ps1` preserves unrelated local files. The workflow also runs the installed documentation audit. Its orphan check covers both `docs/` and `Docs/`. It does not judge writing quality. A restriction written in a skill guides the agent; it does not make a file read-only. Enforce hard no-edit rules with filesystem permissions or a separate changed-path check for an explicitly defined scope.
 
-To run the format check locally, use Python 3.11 or newer with `PyYAML==6.0.3` installed, then run `python scripts/check_skills.py` from the repository root.
+To run the format check locally, use Python 3.11 or newer with `PyYAML==6.0.3` installed, then run `python Scripts/check_skills.py` from the repository root.
 
 ### Screening changes
 
-Run `python scripts/check_skills.py --overlap-base origin/main` from the
+Run `python Scripts/check_skills.py --overlap-base origin/main` from the
 repository root with a verified baseline. Use the common ancestor for a
 diverged branch. The comparison includes committed, staged, unstaged and
 non-ignored untracked skill files. Any change inside a skill folder flags
 its owner, including support-only changes. Check changes to external
 callers and the intent guide separately. The plain command checks format only.
+
+The same comparison requires a [new dated audit entry](Audit/README.md)
+for each changed skill folder, including support-only edits and both names
+of a renamed skill. The check verifies record identity and named skills.
+Reviewers still verify evidence, intent and any lost capabilities.
 
 The workflow compares the PR merge checkout to its base commit, pushes to
 main to their previous tip, and manual runs to the supplied revision
