@@ -74,3 +74,9 @@ Stop after recommendations. Preserve original skills, licenses, attribution,
 provenance, metadata and callers. Creating a custom skill, applying an
 extension, merging, rerouting, replacing or removing anything requires
 separate user approval.
+
+## Record approved changes
+
+If the project keeps an audit log in `docs/audit/`, then once an approved change
+is made, add a short entry to the file for that type of work, in the format the
+folder's `README.md` gives.

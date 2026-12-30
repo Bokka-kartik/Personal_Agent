@@ -65,6 +65,36 @@ def changes(root, base):
     return commit, changed
 
 
+def description(text):
+    match = re.search(r"(?m)^description:.*(?:\n[ \t]+.*)*", text.replace("\r\n", "\n"))
+    return " ".join(match[0].split()) if match else ""
+
+
+def unrecorded(root, base, entries):
+    """Added, removed or re-described skills that no changed audit record names."""
+    commit, changed = changes(root, base)
+    project = root.resolve().parents[1]
+    if not (project / "docs" / "audit" / "README.md").is_file():
+        return []  # This project keeps no audit log.
+    records = ""
+    for name in changes(project / "docs", base)[1].get("audit", {}):
+        path = project / "docs" / "audit" / name
+        if name != "README.md" and path.is_file():
+            records += path.read_text(encoding="utf-8")
+
+    def needs_record(name, files):
+        if name not in entries or files.get("SKILL.md") == "A":
+            return True
+        if "SKILL.md" not in files:
+            return False
+        before = subprocess.run(["git", "show", f"{commit}:./{name}/SKILL.md"], cwd=root,
+                                capture_output=True, check=True).stdout.decode("utf-8")
+        return description(before) != description(entries[name].path.read_text(encoding="utf-8"))
+
+    return [name for name, files in changed.items()
+            if f"`{name}`" not in records and needs_record(name, files)]
+
+
 def words(text):
     return set(re.findall(r"\w+", text.casefold())) - {
         "a", "an", "and", "as", "for", "in", "of", "on", "or", "the", "to",

@@ -28,6 +28,28 @@ Ask your agent to review a diff without editing files. A useful report identifie
 
 For a pull request review, your agent finds the Review Judge skill, checks the target project's rules and pins the requested diff. The lead can trace the change alone or give an authorized worker an independent check. The lead verifies the evidence and reports any gaps.
 
+```mermaid
+sequenceDiagram
+    actor You
+    participant Agent
+    participant Rules as AGENTS.md
+    participant Library as Skill library
+    participant Project as Target project
+    You->>Agent: Describe the task
+    Agent->>Rules: Read the rules
+    Agent->>Library: Find the matching skill
+    Library-->>Agent: SKILL.md, plus reference files if needed
+    Agent->>Project: Read files and do the work
+    opt Commit, push, merge or delete
+        Agent->>You: Ask for approval
+        You-->>Agent: Approve
+    end
+    Project-->>Agent: Results of checks
+    Agent->>You: Report what was done and what was not checked
+```
+
+Changes to the library are logged in the [skill audit log](docs/audit/README.md).
+
 [Architecture notes and sources](docs/architecture/README.md)
 
 <details>

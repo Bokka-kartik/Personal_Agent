@@ -38,6 +38,10 @@ and return an audit for each affected skill even if the screen finds no
 match. Report unavailable evidence explicitly. Recommendations alone do
 not authorize edits to originals, custom skills, merges or removals.
 
+When a new skill overlaps an existing one, propose the combined skill and wait
+for approval. Record every added, removed, merged or changed skill in the
+[audit log](docs/audit/README.md).
+
 ## Before delegating
 
 Start in the main session. Define the outcome and proof, check for existing work, and reuse it. Launch nobody for a duplicate. Keep straightforward or dependent work here. Assess benefit and implementation risk separately.
