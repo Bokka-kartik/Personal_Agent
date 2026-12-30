@@ -169,7 +169,7 @@ class OverlapTests(unittest.TestCase):
     def test_both_validator_entry_points(self):
         self.skill("copy", "Review code changes", "review a patch", "findings", "Trace callers")
         outputs = []
-        for command in ([CHECK], ["-m", "scripts.check_skills"]):
+        for command in ([CHECK], ["-m", "Scripts.check_skills"]):
             result = subprocess.run([sys.executable, "-B", *command, self.root, "--overlap-base", "HEAD"],
                                     cwd=CHECK.parents[1], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)

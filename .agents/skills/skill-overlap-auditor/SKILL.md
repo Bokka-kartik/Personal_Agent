@@ -77,6 +77,6 @@ separate user approval.
 
 ## Record approved changes
 
-If the project keeps an audit log in `docs/audit/`, then once an approved change
+If the project keeps an audit log in `Docs/Audit/`, then once an approved change
 is made, add a short entry to the file for that type of work, in the format the
 folder's `README.md` gives.

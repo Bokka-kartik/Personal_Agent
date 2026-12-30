@@ -8,7 +8,7 @@ class SkillIndexTest(unittest.TestCase):
         self.assertEqual(
             INDEX.read_text(encoding="utf-8"),
             render(),
-            "Run: python scripts/build_skill_index.py",
+            "Run: python Scripts/build_skill_index.py",
         )
 
 

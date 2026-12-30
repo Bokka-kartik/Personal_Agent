@@ -1,7 +1,7 @@
 # Skill audit log
 
 How the skills came to be combined, one file per type of work. The
-[skill index](../skill-index.md) lists what exists now.
+[skill index](../SkillIndex.md) lists what exists now.
 
 | File | Covers |
 | --- | --- |

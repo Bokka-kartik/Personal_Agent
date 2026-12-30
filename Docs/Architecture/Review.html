@@ -286,16 +286,16 @@
   ];
   const check = [
     ["Lead", "Checker", "Check the line", "Does the cited line belong to this change?",
-      "The local checker matches `scripts/check_skills.py:106` on the new side of the diff. The lead still has to explain what the line does."]
+      "The local checker matches `Scripts/check_skills.py:106` on the new side of the diff. The lead still has to explain what the line does."]
   ];
   const unavailable = [
     ["Lead", "Checker", "Checker missing", "The automated check cannot run",
       "The host cannot run the Python evidence checker. The full patch is still available, so the lead can verify the reference by hand."],
     ["Lead", "Repo", "Check manually", "Read the same diff hunk",
-      "Counting lines on the new side of the patch places the added `return 1` at `scripts/check_skills.py:106`. The lead records the manual check."]
+      "Counting lines on the new side of the patch places the added `return 1` at `Scripts/check_skills.py:106`. The lead records the manual check."]
   ];
   const report = ["Lead", "You", "Report back", "An unknown revision fails the check",
-    "The screen exits with status 1 at `scripts/check_skills.py:106`. The reviewer traced this path in the source and did not run the tests."];
+    "The screen exits with status 1 at `Scripts/check_skills.py:106`. The reviewer traced this path in the source and did not run the tests."];
   const paths = {
     solo: [...request, ...solo, trace, ...check, report],
     delegated: [...request, ...delegate, trace, ...returned, ...check, report],
@@ -351,12 +351,12 @@
     "Skills": [
       "Skill library",
       "Supplies the discovery and delegation instructions the host can load for this request.",
-      "docs/skill-intents.md"
+      "Docs/SkillIntents.md"
     ],
     "Repo": [
       "Target diff",
       "Provides the historical revision, added lines and regression-test assertions that the review examines.",
-      "scripts/check_skills.py"
+      "Scripts/check_skills.py"
     ],
     "Worker": [
       "Optional reviewer",

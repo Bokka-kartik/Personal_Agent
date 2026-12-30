@@ -74,11 +74,11 @@ def unrecorded(root, base, entries):
     """Added, removed or re-described skills that no changed audit record names."""
     commit, changed = changes(root, base)
     project = root.resolve().parents[1]
-    if not (project / "docs" / "audit" / "README.md").is_file():
+    if not (project / "Docs" / "Audit" / "README.md").is_file():
         return []  # This project keeps no audit log.
     records = ""
-    for name in changes(project / "docs", base)[1].get("audit", {}):
-        path = project / "docs" / "audit" / name
+    for name in changes(project / "Docs", base)[1].get("Audit", {}):
+        path = project / "Docs" / "Audit" / name
         if name != "README.md" and path.is_file():
             records += path.read_text(encoding="utf-8")
 

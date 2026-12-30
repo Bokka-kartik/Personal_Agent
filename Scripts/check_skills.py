@@ -114,7 +114,7 @@ def main():
             screen(args.root, args.overlap_base, entries)
             missing = unrecorded(args.root, args.overlap_base, entries)
             if missing:
-                print(f"No audit record in docs/audit/ for: {', '.join(missing)}", file=sys.stderr)
+                print(f"No audit record in Docs/Audit/ for: {', '.join(missing)}", file=sys.stderr)
                 return 1
         except (OSError, ValueError) as exc:
             print(f"Overlap screen unavailable: {exc}", file=sys.stderr)
