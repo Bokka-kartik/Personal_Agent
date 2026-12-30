@@ -1,3 +1,4 @@
+<!-- Modified from Graphify for the Personal Agent skill library. -->
 # Step 9: manifest, cost, cleanup and report
 
 Run after Step 6 and any flagged exports (Steps 6b-8).
@@ -50,8 +51,8 @@ _scan = {f for fl in _corpus.values() for f in fl}
 save_manifest(_manifest_files, root='INPUT_PATH', scan_corpus=_scan, clear_semantic=_cleared or None)
 
 # Update cumulative cost tracker
-input_tok = extract.get('input_tokens', 0)
-output_tok = extract.get('output_tokens', 0)
+input_tok = extract.get('input_tokens')
+output_tok = extract.get('output_tokens')
 
 cost_path = Path('graphify-out/cost.json')
 if cost_path.exists():
@@ -65,12 +66,15 @@ cost['runs'].append({
     'output_tokens': output_tok,
     'files': detect.get('total_files', 0),
 })
-cost['total_input_tokens'] += input_tok
-cost['total_output_tokens'] += output_tok
+if input_tok is None or output_tok is None:
+    print('This run: token usage unavailable')
+else:
+    cost['total_input_tokens'] += input_tok
+    cost['total_output_tokens'] += output_tok
+    print(f'This run: {input_tok:,} input tokens, {output_tok:,} output tokens')
 cost_path.write_text(json.dumps(cost, indent=2, ensure_ascii=False), encoding=\"utf-8\")
 
-print(f'This run: {input_tok:,} input tokens, {output_tok:,} output tokens')
-print(f'All time: {cost[\"total_input_tokens\"]:,} input, {cost[\"total_output_tokens\"]:,} output ({len(cost[\"runs\"])} runs)')
+print('Recorded totals across measured runs:', cost['total_input_tokens'], 'input,', cost['total_output_tokens'], 'output')
 "
 rm -f graphify-out/.graphify_detect.json graphify-out/.graphify_extract.json graphify-out/.graphify_ast.json graphify-out/.graphify_semantic.json graphify-out/.graphify_analysis.json graphify-out/.graphify_partial.txt
 find graphify-out -maxdepth 1 -name '.graphify_chunk_*.json' -delete 2>/dev/null

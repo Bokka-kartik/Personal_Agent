@@ -52,6 +52,20 @@ class PublicInstallTests(unittest.TestCase):
                         compat.index("node scripts/ci/validate-skill-host-compat.js"))
         self.assertTrue((LIB / "REQUIREMENTS.md").is_file())
 
+    def test_graphify_detection_does_not_install_software(self):
+        setup = (LIB / "graphify/references/pipeline-setup.md").read_text(encoding="utf-8")
+        detect = setup.split("```bash\n", 1)[1].split("```", 1)[0]
+        self.assertNotRegex(detect, r"uv tool (run|install)|pip install|--break-system-packages")
+        self.assertLess(detect.index("import graphify"), detect.index("mkdir -p graphify-out"))
+        self.assertIn("exit 1", detect[:detect.index("mkdir -p graphify-out")])
+
+    def test_shared_notices_and_consolidated_references_resolve(self):
+        for doc in [LIB / "THIRD_PARTY_NOTICES.md", LIB / "REQUIREMENTS.md",
+                    *LIB.glob("*/references/*.md")]:
+            for link in re.findall(r"\]\(([^)#\s]+)(?:#[^)]*)?\)", doc.read_text(encoding="utf-8")):
+                if "://" not in link and (link.endswith("/SKILL.md") or doc.parent == LIB):
+                    self.assertTrue((doc.parent / link).is_file(), (doc, link))
+
     def test_section_files(self):
         for manifest in LIB.rglob("sections/manifest.json"):
             for section in json.loads(manifest.read_text(encoding="utf-8"))["sections"]:

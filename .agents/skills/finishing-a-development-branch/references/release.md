@@ -14,8 +14,13 @@ requests or a maintainer's approval, those rules apply.
 - Check for an existing pull request and for earlier release work on this branch.
   Resume it instead of bumping or publishing twice.
 - Establish which uncommitted changes belong to the release. Preserve the rest.
-- Fetch and integrate the base branch before testing. Stop if the fetch fails.
-  Show non-trivial conflicts and ask.
+  Stop if unrelated staged work or conflicting edits could enter the release.
+- Check the exact outgoing commits and files for secrets, personal paths,
+  generated artifacts and scope drift. Report sensitive matches without values.
+- Verify the current base and its ancestry before testing. Fetch only when
+  authorized. Integrate missing base changes only with permission for the
+  integration and any merge commit. A version bump alone grants neither.
+  Stop on an unavailable base, failed fetch or unresolved conflict.
 - If the release adds a distributable (binary, package, image, app), check that
   users have a way to get it. Ask before adding a release pipeline. Never invent
   targets or credentials.
@@ -26,7 +31,15 @@ Run the project's build and full test suite, plus any evaluation suite its rules
 require. Review the whole diff with [Review Judge](../../review-judge/SKILL.md)
 and compare it with the stated plan for missing or unplanned work. Fix only what
 is in scope, then rerun. Stop on a failing or unrunnable required check and
-report it. Proceed past one only when the user accepts that named risk.
+report it. A waiver needs project permission and explicit user acceptance of
+that specific risk. Never describe a waived, skipped or empty run as passing.
+
+Trace changed paths to assertions at the affected entry points. For a regression,
+observe the failing assertion before repair, compare with the base where possible
+and repeat it after repair. Separate setup failures from reproduced defects.
+Record the revision, command, exit status, failures, skips and coverage gaps.
+Recheck the complete final diff after repairs. A required independent review
+needs an eligible reviewer and evidence from that revision.
 
 ## 3. Version
 
@@ -52,7 +65,7 @@ report it. Proceed past one only when the user accepts that named risk.
 
 ## 5. Commit and freeze
 
-Commit with [the commit skill](../../caveman-commit/SKILL.md): coherent commits,
+Commit only with user authorization. Use [the commit skill](../../caveman-commit/SKILL.md) for coherent commits,
 release metadata (version, changelog) last. Add no tag.
 
 Rerun the required checks on the final content. Any later change to code, tests,

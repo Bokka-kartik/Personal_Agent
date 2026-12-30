@@ -23,6 +23,9 @@ Never fix, add tests, commit or install anything.
 4. Stop at the limit or when the scoped contracts are tested or blocked.
 
 For a change, start with the changed and adjacent behaviour in the diff.
+For a regression pass, preserve the previous report and evidence. Replay each
+case on the named build with the same data, role and surface. Distinguish new,
+persistent, fixed and blocked cases. A browser defect needs a browser replay.
 
 ## What to probe
 
@@ -50,4 +53,6 @@ For each finding: severity (critical, high, medium, low), steps, expected,
 observed, evidence and how reliably it reproduces. Then list what passed and what
 was blocked or not run. A timeout, refusal or missing prerequisite is never a
 pass. Hand fixes to [Investigate First](../../investigate-first/SKILL.md) and new
-tests to [Add a Test](../../add-test/SKILL.md).
+tests to [Add a Test](../../add-test/SKILL.md). When the user also asked for
+repairs, finish this read-only report first. After the separate repair step,
+replay the original failure and adjacent paths on the final state.

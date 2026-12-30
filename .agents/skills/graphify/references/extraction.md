@@ -1,6 +1,7 @@
+<!-- Modified from Graphify for the Personal Agent skill library. -->
 # Step 3: extraction (Parts A and B, through B2)
 
-Run in order. When Step B2 is done (or Part B was skipped by the Fast path), follow [merge.md](merge.md): Step B3, Step B3.5 and Part C.
+After Step B2 follow [merge.md](merge.md) through B3, B3.5 and Part C. For code only, write the empty semantic file below and go directly to Part C. Skip both cache steps and coverage checks for semantic chunks.
 
 ### Step 3 - Extract entities and relationships
 
@@ -8,22 +9,11 @@ Run in order. When Step B2 is done (or Part B was skipped by the Fast path), fol
 
 This step has two parts: **structural extraction** (deterministic, free) and **semantic extraction** (LLM, costs tokens).
 
-> **graphify needs no API key. Never ask the user for one, and never block on one.** Code is extracted structurally (AST) with no LLM and no key at all — a code-only corpus (the common `/graphify .` on a repo) skips semantic extraction entirely, so it needs nothing here: go straight to Part A and skip Part B. Semantic extraction (only for docs, papers, and images) uses Gemini **only if** `GEMINI_API_KEY`/`GOOGLE_API_KEY` is already set; otherwise the host agent itself is the LLM. graphify does **not** read `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or any other provider key. If you catch yourself about to prompt for, wait on, or stop because of a missing API key, that is a misread of this skill — proceed without one.
-
-**Before semantic extraction:** check whether `GEMINI_API_KEY` or `GOOGLE_API_KEY` is set. If neither is set, print this one-liner to the user:
-> Tip: set `GEMINI_API_KEY` or `GOOGLE_API_KEY` to use Gemini for semantic extraction (`pip install 'graphifyy[gemini]'`).
-
-Print it once, then continue — do not wait for the user to supply a key. If `GEMINI_API_KEY` or `GOOGLE_API_KEY` IS set, use `graphify.llm.extract_corpus_parallel(files, backend="gemini")` for semantic extraction instead of dispatching subagents. The default Gemini model is `gemini-3-flash-preview`; set `GRAPHIFY_GEMINI_MODEL` or pass `--model` in headless CLI flows to override it.
-
-> **No other API keys are read.** When `GEMINI_API_KEY`/`GOOGLE_API_KEY` are unset, semantic extraction falls to the host agent itself — the running session is the LLM. On a host that dispatches subagents (e.g. Claude Code), dispatch them as written in Part B. On a host that runs the CLI directly in a terminal and cannot dispatch subagents, do not stall: a code-only corpus has no semantic work, so write the empty semantic file (Part B "Fast path") and continue to Part C; for a corpus with docs/papers/images, either set a Gemini key or extract those inline yourself, but in no case prompt for `ANTHROPIC_API_KEY` — that prompt is a misread of this skill.
-
-**Run Part A (AST) and Part B (semantic) in parallel. Dispatch all semantic subagents AND start AST extraction in the same message. Both can run simultaneously since they operate on different file types. Merge results in Part C as before.**
-
-Note: Parallelizing AST + semantic saves 5-15s on large corpora. AST is deterministic and fast; start it while subagents are processing docs/papers.
+No API key is required. Run Part A locally. For Part B, use this session unless delegation is justified within the remaining budget. Only use the optional Gemini backend when the user authorized sending these files to that service and it is already configured. In that case use `graphify.llm.extract_corpus_parallel(files, backend="gemini")`. Never display or request a key.
 
 #### Part A - Structural extraction for code files
 
-For any code files detected, run AST extraction in parallel with Part B subagents:
+Extract any detected code files locally:
 
 ```bash
 $(cat graphify-out/.graphify_python) -c "
@@ -50,7 +40,7 @@ else:
 "
 ```
 
-#### Part B - Semantic extraction (parallel subagents)
+#### Part B - Semantic extraction
 
 **Fast path:** If detection found zero docs, papers, and images (code-only corpus), skip Part B entirely and go straight to Part C. AST handles code - there is nothing for semantic subagents to do. **First write an empty semantic file** so Part C's merge has its input (it reads `.graphify_semantic.json` unconditionally; without this a code-only run hits `FileNotFoundError`):
 
@@ -63,12 +53,6 @@ Path('graphify-out/.graphify_semantic.json').write_text(json.dumps({'nodes':[],'
 ```
 
 **Delegation budget (overrides every subagent instruction in this skill and its references):** work in the main session by default; use at most one extra session across the whole task (earlier ones count) unless the user explicitly approves more. By default, extract the chunks yourself, one at a time, using the same extraction prompt and writing each chunk file. The one extra session may take some of the chunks.
-
-Before dispatching subagents, print a timing estimate:
-- Load `total_words` and file counts from `graphify-out/.graphify_detect.json`
-- Estimate agents needed: `ceil(uncached_non_code_files / 22)` (chunk size is 20-25 files, capped at ~6000 total lines)
-- Estimate time: ~45s per agent batch (they run in parallel, so total ≈ 45s × ceil(agents/parallel_limit))
-- Print: "Semantic extraction: ~N files → X agents, estimated ~Ys"
 
 **Step B0 - Check extraction cache first**
 
@@ -113,13 +97,9 @@ Load files from `graphify-out/.graphify_uncached.txt`. Split into chunks bounded
 
 Both bounds matter. The line bound is not only about the 2000-line Read cap: a subagent holding 25 files splits its attention across all of them and skims the dense ones, and a 590-line plan can come back with zero nodes that way. Bounding content as well as file count is what keeps a chunk's coverage honest (#2225).
 
-**Step B2 - Dispatch subagents and paste their responses**
+**Step B2 - Extract each chunk**
 
-> **No automated subagent tool:** this host has no parallel Agent/Task API, so
-> extraction is driven by hand. Dispatch a subagent per chunk however the host
-> allows (a fresh conversation, a parallel pane), then paste each response back.
-
-For each chunk of uncached files (20-25 per chunk), give a subagent the extraction prompt below. When it returns, paste its JSON response and write it to that chunk's file so Step B3 can collect it:
+Use the prompt below for each uncached chunk. Save the JSON response in that chunk's file for Step B3. Apply the same schema and coverage checks to inline and delegated work.
 
 ```bash
 # After pasting a subagent's JSON for chunk N, save it (replace N and PASTED_JSON):

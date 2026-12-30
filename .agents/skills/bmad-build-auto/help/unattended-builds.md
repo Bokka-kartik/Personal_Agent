@@ -11,7 +11,7 @@ related: [method/implementation-skills, method/review-choices, method/multi-engi
 
 ## Preconditions & fit
 
-- **Use when:** Driving headless single-ticket runs from a custom orchestrator or loop harness when patterns are settled, stories are clearly specified, subagents are available, and the git working tree is clean.
+- **Use when:** Driving headless single-ticket runs from a custom orchestrator or loop harness when patterns are settled, stories are clearly specified, and the git working tree is clean. Review inline where the session budget or host prevents delegation.
 - **Avoid when:** A human is interacting directly or the story is foundational/ambiguous (`bmad-build` handles all direct user builds).
 
 ## Status lifecycle & halts
@@ -25,4 +25,4 @@ related: [method/implementation-skills, method/review-choices, method/multi-engi
 | `blocked` | Halts immediately; inspect `blocked_reason` / `Auto Run Result`, fix cause, then reset via `tickets.py mark <ref> <status>` before retrying. |
 
 - **Intent-gap halt:** Saves a patch beside the plan and reverts code. Apply patch and mark `in-review` if intent matches, or fix the ticket and restart.
-- **Post-run checks:** Inspect `status` (`built` awaits human/orchestrator `done`), `followup_review_recommended`, `risk`, and `deferred` frontmatter. It commits (locally only) when the invocation explicitly says to; otherwise changes stay uncommitted. Run `bmad-retrospective` once all epic tickets finish.
+- **Post-run checks:** Inspect `status` (`built` awaits human/orchestrator `done`), `followup_review_recommended`, `risk`, and `deferred` frontmatter. It commits (locally only) only with explicit user approval for the run. Otherwise changes stay uncommitted. Run `bmad-retrospective` once all epic tickets finish.

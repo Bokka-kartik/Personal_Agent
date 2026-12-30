@@ -13,7 +13,7 @@ This repository is the source of truth for reusable agent skills.
 - Keep personal records, media, credentials, keys and other sensitive material out of the library. Do not inspect, copy or move such files.
 - Do not store credentials in this repository.
 - Prefer the smallest complete change. Preserve existing user changes.
-- Before a destructive command, say exactly what it affects and wait for approval.
+- Follow the [command and edit safeguards](.agents/skills/REQUIREMENTS.md#command-and-edit-safeguards). Before a destructive command, say exactly what it affects and wait for approval.
 - When the user limits which files or folders may change, stay inside that scope and ask before editing outside it.
 - Verify skill entry points and the installer after layout changes.
 - After adding, renaming or re-describing a skill, run `python scripts/build_skill_index.py`.

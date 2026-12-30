@@ -47,6 +47,10 @@ Turn any folder of files into a navigable knowledge graph with community detecti
 
 Drop any folder of code, docs, papers, images, or video into graphify and get a queryable knowledge graph. Persistent across sessions, honest audit trail (EXTRACTED/INFERRED/AMBIGUOUS), community detection surfaces cross-document connections you wouldn't think to ask about.
 
+## Permissions and prerequisites
+
+Check [runtime requirements](../REQUIREMENTS.md) before executing any step. Use an existing Graphify environment. Only send approved inputs to an authorized service. A configured key alone grants no permission. Confirm the scope before installing tools, changing hooks, pushing data or deleting files, including leftovers from earlier runs. These limits apply to every reference.
+
 ## What You Must Do When Invoked
 
 If the user invoked `/graphify --help` or `/graphify -h` (with no other arguments), print the contents of the `## Usage` section above verbatim and stop. Do not run any commands, do not detect files, do not default the path to `.`. Just print the Usage block and return.
@@ -73,9 +77,9 @@ Skip this step entirely if `detect` returned zero `video` files. When the corpus
 
 ### Step 3 - Extract entities and relationships
 
-**Now read [references/extraction.md](references/extraction.md) and follow it in order (Part A, then Part B through Step B2). Then read [references/merge.md](references/merge.md) and follow Step B3, Step B3.5 and Part C before Step 4.** Note whether `--mode deep` was given: every subagent in Step B2 must get `DEEP_MODE=true`. A code-only corpus still needs the empty semantic file (Part B "Fast path") before Part C.
+**Now read [references/extraction.md](references/extraction.md) and follow it in order (Part A, then Part B through Step B2). Then read [references/merge.md](references/merge.md). For code only, go directly to Part C. Otherwise run B3 and B3.5 before Part C.** Note whether `--mode deep` was given: every subagent in Step B2 must get `DEEP_MODE=true`. A code-only corpus still needs the empty semantic file (Part B "Fast path") before Part C.
 
-> **graphify needs no API key. Never ask the user for one, and never block on one.** Code is extracted structurally (AST) with no LLM and no key at all — a code-only corpus (the common `/graphify .` on a repo) skips semantic extraction entirely, so it needs nothing here: go straight to Part A and skip Part B. Semantic extraction (only for docs, papers, and images) uses Gemini **only if** `GEMINI_API_KEY`/`GOOGLE_API_KEY` is already set; otherwise the host agent itself is the LLM. graphify does **not** read `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or any other provider key. If you catch yourself about to prompt for, wait on, or stop because of a missing API key, that is a misread of this skill — proceed without one.
+Code-only extraction runs locally without an API key. For documents, papers and images, use inline extraction by default. Never ask for credentials.
 
 **Delegation budget (overrides every subagent instruction in this skill and its references):** work in the main session by default; use at most one extra session across the whole task (earlier ones count) unless the user explicitly approves more. By default, extract the chunks yourself, one at a time, using the same extraction prompt and writing each chunk file. The one extra session may take some of the chunks.
 
@@ -147,6 +151,6 @@ When the user asks to install the post-commit auto-rebuild hook or wire graphify
 
 - Never invent an edge. If unsure, use AMBIGUOUS.
 - Never skip the corpus check warning.
-- Always show token cost in the report.
+- Report measured token use or state that it is unavailable.
 - Never hide cohesion scores behind symbols - show the raw number.
 - Never run HTML viz on a graph with more than 5,000 nodes without warning the user.

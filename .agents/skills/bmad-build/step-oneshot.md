@@ -56,9 +56,9 @@ Say which review lenses you are skipping, then start every active lens before re
 {{ workflow.quick_lenses }}
 {% endif %}
 
-If a lens has no subagent, because none are available or the delegation budget is used up, run it inline yourself, one lens at a time, and report it as not independent.
+If a lens has no subagent, because none are available or the delegation budget is used up, read its instructions and run it inline, one lens at a time. Label it as inline. If independence is mandatory and unavailable, HALT and report the blocked check.
 
-Write `lenses_ran` — the ids launched, in launch order — to `{plan_file}` frontmatter.
+Write `lenses_ran` — the IDs of completed lenses in execution order, including inline passes — to `{plan_file}` frontmatter.
 
 ### Classify
 

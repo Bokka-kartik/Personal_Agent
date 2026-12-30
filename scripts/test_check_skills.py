@@ -45,9 +45,11 @@ class SkillChecksTest(unittest.TestCase):
     def test_unrestricted_bash_preapproval_is_rejected(self):
         self.skill("listed", "name: listed\ndescription: Example.\nallowed-tools:\n  - Read\n  - Bash")
         self.skill("starred", "name: starred\ndescription: Example.\nallowed-tools: Read, Bash(*)")
+        self.skill("spaced", "name: spaced\ndescription: Example.\nallowed-tools: Bash( * )")
+        self.skill("mixed", "name: mixed\ndescription: Example.\nallowed-tools:\n  - Read, Bash(*)")
         self.skill("narrow", "name: narrow\ndescription: Example.\nallowed-tools: Read, Bash(git log *)")
         errors = validate(self.root)[1]
-        self.assertEqual(len(errors), 2, errors)
+        self.assertEqual(len(errors), 4, errors)
         self.assertTrue(all("unrestricted Bash" in error for error in errors), errors)
 
     def test_entry_longer_than_the_limit_is_rejected(self):

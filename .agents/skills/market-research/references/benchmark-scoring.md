@@ -1,6 +1,9 @@
 # Benchmark scoring
 
-Score a [tiered set](competitor-set.md) so the same evidence earns the same number.
+Start with a [tiered set](competitor-set.md) and the client’s positioning
+brief. Confirm the differentiator, desired brand balance, both tension axes
+and target quadrant before scoring. Ask for missing inputs. Use the same
+rubric across the set and leave unsupported scores open.
 
 ## Dimensions
 
