@@ -16,8 +16,6 @@ else:
 
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 FRONTMATTER = re.compile(r"\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\Z)", re.S)
-# Keep the imported skill's existing invocation name until it is deliberately migrated.
-LEGACY_NAMES = {"ship": "gstack-ship"}
 # A tool name with an optional (pattern), so spaces inside the pattern do not split it.
 TOOL = re.compile(r"[^\s,()]+(?:\([^)]*\))?")
 UNRESTRICTED = {"Bash", "Bash(*)"}
@@ -66,7 +64,7 @@ def validate(root, *, entries=None):
         if not isinstance(name, str) or not NAME.fullmatch(name):
             errors.append(f"{entry}: name must use lowercase kebab-case")
         else:
-            if name not in {skill.name, LEGACY_NAMES.get(skill.name)}:
+            if name != skill.name:
                 errors.append(f"{entry}: declared name {name!r} does not match folder {skill.name!r}")
             if name in seen:
                 errors.append(f"{entry}: duplicate skill name {name!r} (also in {seen[name]})")

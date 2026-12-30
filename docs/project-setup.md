@@ -12,12 +12,12 @@ Run the [installer](../sync-skills.ps1) to sync the library to the current user'
 
 Check which directories your agent searches. If it uses a different location, pass that directory to `-Target`. Preview with `-WhatIf` first. Open a fresh session, inspect the discovered skills, then try a narrow task and verify which entry the agent actually read.
 
-Some skills call separately installed tools, including BMad project tooling, gstack helpers and browser integrations. Review their setup, external requests and permissions before use. The sync script only copies files.
+Some skills call separately installed tools, including BMad project tooling and browser integrations. Review their setup, external requests and permissions before use. The sync script only copies files.
 
 ## Review and branch workflow
 
 1. Use [Review Judge](../.agents/skills/review-judge/SKILL.md) for code changes. Keep reviews read-only over the requested diff and validate findings against changed lines with [the evidence check](../.agents/skills/review-judge/references/evidence-check.md). See the [intent catalogue](skill-intents.md) for plan review, diagnosis, proof and other boundaries.
-2. Follow your project's branch naming conventions. Use [Caveman Commit](../.agents/skills/caveman-commit/SKILL.md) to draft a Conventional Commit message.
+2. Follow your project's branch naming conventions. Use [Caveman Commit](../.agents/skills/caveman-commit/SKILL.md) to split changes, write messages that satisfy the project's hooks and commit when asked.
 
 ## Parallel agent worktrees
 
@@ -42,7 +42,7 @@ Default to the main session alone. Keep straightforward or dependent work there.
 
 ## Skill checks in pull requests
 
-Keep reusable instructions in `.agents/skills/<name>/SKILL.md`. Use lowercase kebab-case for the folder and `name`, a nonempty YAML `description` that explains when to use the skill, and a nonempty instruction body. Keep templates and examples under other filenames because hosts can discover nested entries. The `ship` folder keeps its existing `gstack-ship` invocation name for compatibility. Put scope and restrictions near the start of a skill. Keep project-specific restrictions in that project's `AGENTS.md`.
+Keep reusable instructions in `.agents/skills/<name>/SKILL.md`. Use lowercase kebab-case for the folder and `name`, a nonempty YAML `description` that explains when to use the skill, and a nonempty instruction body. Keep templates and examples under other filenames because hosts can discover nested entries. Put scope and restrictions near the start of a skill. Keep project-specific restrictions in that project's `AGENTS.md`.
 
 The **Skill checks** workflow validates every skill entry with `scripts/check_skills.py`, runs the `scripts/test_*.py` unit tests (for the skill validator, catalogue and review evidence checker), and previews (`-WhatIf`) and smoke-tests the PowerShell installer in a temporary directory. The smoke test verifies installed folder counts and `SKILL.md` hashes, confirms `review-judge/scripts/check_review_evidence.py` syncs with a matching hash and runs `--help`, and checks that re-running `sync-skills.ps1` preserves unrelated local files. The workflow also runs the installed documentation audit. It does not judge writing quality. A restriction written in a skill guides the agent; it does not make a file read-only. Enforce hard no-edit rules with filesystem permissions or a separate changed-path check for an explicitly defined scope.
 

@@ -21,9 +21,9 @@ class SkillChecksTest(unittest.TestCase):
         path.write_text(f"---\n{header}\n---\n{body}", encoding="utf-8", newline=newline)
         return path
 
-    def test_valid_with_multiline_description_crlf_and_legacy_name(self):
+    def test_valid_with_multiline_description_crlf(self):
         self.skill("test-skill", "name: test-skill\ndescription: >\n  Explain what and when.", newline="\r\n")
-        self.skill("ship", "name: gstack-ship\ndescription: Ship reviewed work.")
+        self.skill("other-skill", "name: other-skill\ndescription: Another example.")
         (self.root / "LICENSE").write_text("license")
         self.assertEqual(validate(self.root), (2, []))
 
@@ -36,8 +36,8 @@ class SkillChecksTest(unittest.TestCase):
 
     def test_invalid_yaml_and_duplicate_names(self):
         self.skill("bad-yaml", "name: bad-yaml\ndescription: [")
-        self.skill("ship", "name: gstack-ship\ndescription: Example.")
-        self.skill("gstack-ship", "name: gstack-ship\ndescription: Other.")
+        self.skill("copied", "name: original\ndescription: Example.")
+        self.skill("original", "name: original\ndescription: Other.")
         _, errors = validate(self.root)
         self.assertTrue(any("cannot read front matter" in error for error in errors), errors)
         self.assertTrue(any("duplicate skill name" in error for error in errors), errors)

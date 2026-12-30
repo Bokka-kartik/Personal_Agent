@@ -2,7 +2,7 @@
 
 **Keep your agent workflows in one place. Reuse them across projects without copying project rules.**
 
-This edition includes 120 skills for planning changes, reviewing code, verifying results and other development tasks. Describe the task and name the target project. Which skills load depends on your agent, its permissions and the project's own instructions.
+This edition includes 106 skills for planning changes, reviewing code, verifying results and other development tasks. Describe the task and name the target project. Which skills load depends on your agent, its permissions and the project's own instructions.
 
 The library provides guidance and supporting scripts. Your agent handles execution. Check the [runtime requirements](.agents/skills/REQUIREMENTS.md) before using workflows that need external tools or services.
 

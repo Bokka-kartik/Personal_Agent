@@ -1,6 +1,6 @@
 ---
 name: market-research
-description: Conduct market research, competitive analysis, investor due diligence, and industry intelligence with source attribution and decision-oriented summaries. Use when the user wants market sizing, competitor comparisons, fund research, technology scans, or research that informs business decisions.
+description: Conduct market research, competitive analysis, investor due diligence, and industry intelligence with source attribution and decision-oriented summaries. Use when the user wants market sizing, competitor comparisons, a tiered benchmark shortlist, competitor scoring, a competitive report, fund research, technology scans, or research that informs business decisions.
 license: MIT
 ---
 
@@ -36,7 +36,13 @@ Collect:
 
 ### Competitive Analysis
 
-Use this mode by default for competitor comparisons. For a request to select and tier the companies to benchmark, use `competitive-platform-analysis`.
+Use this mode by default for competitor comparisons. For a benchmarking study, read only the stage requested; a full study runs them in order:
+
+| Request | Read |
+| --- | --- |
+| Select and tier whom to benchmark | [Competitor set](references/competitor-set.md) |
+| Score competitors | [Benchmark scoring](references/benchmark-scoring.md) |
+| Assemble the report | [Competitive report](references/competitive-report.md) |
 
 Collect:
 - product reality, not marketing copy

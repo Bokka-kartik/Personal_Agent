@@ -1,6 +1,6 @@
 ---
 name: finishing-a-development-branch
-description: Finish and integrate a tested branch, or create or update a GitHub issue or pull request and its sidebar metadata.
+description: Finish and integrate a tested branch, prepare a versioned release (version bump, changelog, release PR), or create or update a GitHub issue or pull request and its sidebar metadata. Use for "ship it" or "release this".
 ---
 
 # Finishing a Development Branch
@@ -17,6 +17,12 @@ For issue work or edits to an existing PR, use only that workflow and stop.
 For a new PR, follow the branch steps below and the repository's publication
 rules. Honor an integration choice the user already made. A description,
 review, search or comment alone authorizes no metadata changes.
+
+## Versioned release
+
+When the user asks to ship or release a version, bump a version or prepare a
+release PR, read [versioned release](references/release.md) and follow it instead
+of the menu below.
 
 ## Overview
 

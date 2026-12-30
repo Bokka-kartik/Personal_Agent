@@ -210,7 +210,7 @@ Sanitize every query before it leaves the machine: strip hostnames, IPs, file pa
 > **STOP.** Before any probe, including plan checks, complete the ordered scope/method Reads in earlier responses. Never batch a probe (capture, guard start, plan check) with a Read.
 Step 4 is read-only: defer charters, setup and probes to Step 4.7.
 
-1. The original workflow uses the [QA exploratory reference](../../../../qa/sections/exploratory.md).
+1. The original workflow used a QA exploratory reference that is retired. The closest current method is [exploratory testing](../../../../verify-and-stop/references/exploratory-testing.md).
 Use this host's installation, never the product tree. If missing or unreadable, report a QA setup blocker and its affected probes as blocked; continue other safe probes (independent functional/static checks). Missing/unreadable assets block required QA.
 2. Then Read QA's `sections/scope.md` in full; pick surfaces.
 3. Then Read each listed method in full; the entrypoint alone completes nothing.

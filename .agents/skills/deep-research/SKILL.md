@@ -1,6 +1,6 @@
 ---
 name: deep-research
-description: "Use for a cited multi-source synthesis of a general research question outside market and competitor analysis."
+description: "Use for a cited multi-source synthesis of a general research question outside market and competitor analysis, or for Exa searches and ranked source lists."
 license: MIT
 ---
 
@@ -10,7 +10,7 @@ Produce thorough, cited research reports from multiple web sources using firecra
 
 ## When to Activate
 
-Use for a general question that requires comparing sources and producing a cited synthesis. Send market sizing, competitive analysis and investor diligence to `market-research`. For a requested Exa source list alone, use `exa-search`.
+Use for a general question that requires comparing sources and producing a cited synthesis. Send market sizing, competitive benchmarking and investor diligence to `market-research`. For an Exa search or a ranked source list alone, follow [searching with Exa](references/exa.md) instead of the workflow below. Read it too before using Exa tools during research.
 
 ## MCP Requirements
 
@@ -18,7 +18,7 @@ At least one of:
 - **firecrawl** — `firecrawl_search`, `firecrawl_scrape`, `firecrawl_crawl`
 - **exa** — `web_search_exa`, `web_search_advanced_exa`, `crawling_exa`
 
-Both together give the best coverage. Configure in `~/.claude.json` or `~/.codex/config.toml`.
+Both together give the best coverage. Use whatever search tools the host has connected, and report when none is available.
 
 ## Workflow
 

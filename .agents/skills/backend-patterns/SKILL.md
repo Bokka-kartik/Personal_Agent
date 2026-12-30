@@ -1,6 +1,6 @@
 ---
 name: backend-patterns
-description: "Use for Node.js server architecture, database optimization, caching and backend implementation patterns."
+description: "Use for designing or reviewing REST API contracts (resources, status codes, pagination, versioning) and for Node.js server architecture, database optimization, caching and backend implementation patterns."
 license: MIT
 ---
 
@@ -10,7 +10,8 @@ Use this for the internals of a Node.js, Express, or Next.js backend: how a
 request reaches the business logic, reads or updates data, and finishes reliably.
 Inspect existing handlers, schema, tests, and deployment constraints first.
 Use the simplest pattern that solves the observed problem. For the external REST
-contract (URLs, response shape, and status codes), see the api-design skill.
+contract (URLs, response shape, and status codes) in any language, read
+[API contract design](references/api-design.md).
 
 ## Pick the pattern for the problem
 

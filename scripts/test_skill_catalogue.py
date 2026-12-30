@@ -56,7 +56,6 @@ class CatalogueTests(unittest.TestCase):
         owners = {
             "review-judge": ["code-review", "review", "caveman-review", "ponytail-review"],
             "investigate-first": ["systematic-debugging"],
-            "verify-and-stop": ["verification-before-completion", "verification-loop"],
             "test-driven-development": ["tdd-workflow"],
             "add-test": ["e2e-testing"],
             "writing-plans": ["make-plan"],
@@ -65,7 +64,14 @@ class CatalogueTests(unittest.TestCase):
             "writing-skills": ["new-skill"],
             "caveman": ["caveman-talk"],
             "caveman-commit": ["commit-message"],
-            "plan-eng-review": [],
+            "plan-eng-review": ["autoplan", "plan-ceo-review"],
+            "deep-research": ["exa-search"],
+            "backend-patterns": ["api-design"],
+            "market-research": ["competitive-platform-analysis", "benchmark-methodology",
+                                "competitive-report-structure"],
+            "brainstorming": ["office-hours"],
+            "verify-and-stop": ["qa", "verification-before-completion", "verification-loop"],
+            "finishing-a-development-branch": ["ship"],
         }
         for owner, retired in owners.items():
             with self.subTest(owner=owner):
@@ -110,16 +116,6 @@ class CatalogueTests(unittest.TestCase):
         cases = owner.parent / "references" / "task-fit.md"
         self.assertIn("](references/task-fit.md)", owner.read_text(encoding="utf-8"))
         self.assertTrue(cases.is_file())
-
-    def test_shipping_resources(self):
-        paths = [SKILLS / "ship" / "SKILL.md", *(SKILLS / "ship" / "sections").glob("*.md")]
-        targets = set()
-        for path in paths:
-            for link in re.findall(r"`([.\/]+review-judge/references/gstack/[^\s`]+\.md)`",
-                                   path.read_text(encoding="utf-8")):
-                self.assertTrue((path.parent / link).is_file(), f"{path}: {link}")
-                targets.add(Path(link).name)
-        self.assertTrue({"checklist.md", "greptile-triage.md", "testing.md"} <= targets)
 
 
 if __name__ == "__main__":

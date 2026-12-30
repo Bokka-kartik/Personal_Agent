@@ -3,7 +3,6 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import sys
 import unittest
@@ -46,32 +45,12 @@ class PublicInstallTests(unittest.TestCase):
                 self.assertIn(f"## {anchor.capitalize()}\n", doc, name)
 
     def test_external_prerequisites_precede_commands(self):
-        bash = shutil.which("bash")
-        if sys.platform == "win32":
-            git = Path(shutil.which("git"))
-            bash = next((root / "bin/bash.exe" for root in git.parents
-                         if (root / "bin/bash.exe").is_file()), None)
-        self.assertTrue(bash)
-        for name in ("autoplan", "plan-ceo-review", "office-hours", "ship", "qa"):
-            entry = (LIB / name / "SKILL.md").read_text(encoding="utf-8")
-            self.assertNotRegex(entry, r"(?m)^!`.*gstack-skill-load")
-            self.assertLess(entry.index("../REQUIREMENTS.md"), entry.index("## Shared preamble"))
-            check = entry.split("```bash\n", 1)[1].split("```", 1)[0]
-            self.assertIn("test -x", check)
-            result = subprocess.run([bash, "-c", check], cwd=ROOT,
-                                    env=dict(os.environ, HOME=str(ROOT / "absent-home")))
-            self.assertNotEqual(result.returncode, 0, name)
-        plan = (LIB / "autoplan/SKILL.md").read_text(encoding="utf-8")
-        for reviewer in ("plan-design-review", "plan-devex-review"):
-            self.assertIn(reviewer, plan)
-        self.assertIn("stop and report the blocked phase", plan)
         learn = (LIB / "caveman-learn/CLAUDE.md").read_text(encoding="utf-8")
         self.assertNotRegex(learn, r"\.\./\.\./(?:cli|mem)/")
         compat = (LIB / "skill-host-compat/SKILL.md").read_text(encoding="utf-8")
         self.assertLess(compat.index("test -f scripts/ci/validate-skill-host-compat.js"),
                         compat.index("node scripts/ci/validate-skill-host-compat.js"))
         self.assertTrue((LIB / "REQUIREMENTS.md").is_file())
-        self.assertNotIn("../docs/ship-policy.md", (LIB / "ship/DRIVER.md").read_text(encoding="utf-8"))
 
     def test_section_files(self):
         for manifest in LIB.rglob("sections/manifest.json"):
