@@ -50,6 +50,14 @@ class SkillChecksTest(unittest.TestCase):
         self.assertEqual(len(errors), 2, errors)
         self.assertTrue(all("unrestricted Bash" in error for error in errors), errors)
 
+    def test_entry_longer_than_the_limit_is_rejected(self):
+        header = "name: {0}\ndescription: Example."  # front matter is 4 lines
+        self.skill("at-limit", header.format("at-limit"), body="x\n" * 196)
+        self.skill("too-long", header.format("too-long"), body="x\n" * 197)
+        errors = validate(self.root)[1]
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("201 lines, limit 200", errors[0])
+
     def test_no_skills_fails(self):
         self.assertIn("no skills found", validate(self.root)[1][0])
 

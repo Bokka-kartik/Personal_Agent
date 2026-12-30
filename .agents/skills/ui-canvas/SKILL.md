@@ -79,72 +79,11 @@ listening" so the human knows you are connected.
 
 ### 3. Handle what comes back
 
-`await` prints JSON when the human acts. Items:
+`await` prints JSON when the human acts. **Read [feedback handling](references/feedback.md) before acting on the first result**: it has the payloads, the exact commands and the edit kinds.
 
-```json
-{ "kind": "chat", "text": "change this to dark gray in the brand colors",
-  "anchor": { "selector": "#pricing-card", "tag": "article", "snippet": "Most popular Team plan…", "size": { "width": 720, "height": 388 } },
-  "pendingEdits": ["resized img.art to 220px wide, 220px tall (was 260×260)", "removed button.btn.secondary"] }
-```
-
-- `chat` is a request. `anchor` is the element the human had selected when
-  they sent it; `pendingEdits` summarizes hand edits they have made that are
-  **not yet in your file**. Make the requested change in the mockup file.
-  The preview reloads within a second and re-applies their pending edits on
-  top, so do **not** bake `pendingEdits` into the file yourself: they are
-  context, and doubling them up would misplace things. Answer in the canvas
-  and keep listening with one command:
-
-  ```bash
-  ecc-ui-canvas await <file> --reply "Background is now var(--gray-800) from the brand tokens."
-  ```
-
-  Speed matters here. Run `ecc-ui-canvas typing <file> --state thinking`
-  the moment you start, edit the file, then reply. Under two seconds from
-  request to repaint is the target for a one-property change.
-
-```json
-{ "id": "fb-123", "kind": "edits", "editCount": 3, "edits": [ { "kind": "resize", "selector": "img.art", "width": 220, "height": 220, "before": { "width": 260, "height": 260 } } ],
-  "viewport": { "preset": "mobile", "width": 393, "height": 852 },
-  "exportPath": "/abs/.claude/previews/pricing-card.apply-mf3k2x-9a1c.edited.html", "editsPath": "/abs/.claude/previews/pricing-card.apply-mf3k2x-9a1c.edits.json" }
-```
-
-- `edits` means the human clicked **Apply to file**: they want their hand
-  edits written into the mockup now. Replace the mockup file with the
-  contents of `exportPath` (it is the full DOM they are looking at, with
-  their inline-style changes), tidy it into real CSS if it is messy, keep it
-  self-contained, and reply. Each Apply writes its own
-  `<name>.apply-<batch>.*` pair, so a queued earlier batch keeps its own
-  snapshot. The canvas keeps showing submitted edits until it recognizes the
-  exact exported snapshot or you explicitly acknowledge the incorporated batch.
-  After incorporating a batch, acknowledge its feedback ID with
-  `ecc-ui-canvas await <file> --ack fb-123 --reply "Applied the requested changes."`.
-  Multiple IDs may be comma-separated. Do not acknowledge a queued batch while
-  answering an earlier chat. Exact copies of exported snapshots are recognized
-  automatically; an unrelated file save is not acknowledgment. If a submitted
-  batch no longer matches the file, resolve it before applying more changes.
-
-```json
-{ "kind": "finish", "editCount": 5, "edits": [ "…" ], "viewport": { "preset": "desktop", "width": 1412, "height": 806 },
-  "exportPath": "…/pricing-card.edited.html", "editsPath": "…/pricing-card.edits.json" }
-```
-
-- `finish` means the human clicked **Save and Finish**. The session is over
-  (`sessionEnded: true`). Read `exportPath`, diff it against your original
-  mockup, read `editsPath` for the intent behind each change, and reproduce
-  that exact look in the real component with full functionality: real
-  tokens, responsive rules, accessible markup, the project's framework.
-  Then commit per the repo's rules and report in chat. Do not reopen the
-  canvas.
-
-Edit kinds you will see in `edits`: `text` (before/after, plus `htmlAfter`
-when inline markup was kept), `resize` (border-box px), `move` (from/to
-parent selector and index), `nudge` (dx/dy px offsets the human applied by
-dragging with Alt or arrow keys; translate to margin or alignment, not
-`position: relative`), `remove`, and `style` (`property`, computed `before`,
-`after`; `after: null` means they deleted the property, so border → none,
-box-shadow → none, padding → 0). An edit flagged `stale: true` could not be
-re-applied after one of your reloads; ask about it rather than guessing.
+- `chat`: a request. Run `ecc-ui-canvas typing <file> --state thinking`, edit the mockup, then `ecc-ui-canvas await <file> --reply "..."`. Do **not** bake `pendingEdits` into the file.
+- `edits` (Apply to file): replace the mockup with the contents of `exportPath`, tidy it, keep it self-contained, then acknowledge that batch with `--ack <id> --reply "..."`.
+- `finish` (Save and Finish): the session is over. Diff `exportPath` against your mockup, read `editsPath`, reproduce the look in the real component, commit per the repo's rules, report in chat. Do not reopen the canvas.
 
 ### 4. End
 
@@ -198,27 +137,7 @@ never the other way, so media queries are honest.
 
 ## Examples
 
-**Redesign with preview before commit**
-
-```bash
-# user: "Make the pricing card friendlier, then show me before you commit."
-# → write .claude/previews/pricing-card.html using tokens from src/styles/tokens.css
-ecc-ui-canvas open .claude/previews/pricing-card.html --title "Pricing card"
-ecc-ui-canvas await .claude/previews/pricing-card.html
-# → {"status":"feedback","items":[{"kind":"chat","text":"change this to dark gray in the brand colors","anchor":{"selector":"#pricing-card",…},"pendingEdits":[…]}]}
-ecc-ui-canvas typing .claude/previews/pricing-card.html --state thinking
-# → edit the file: background: var(--gray-800)
-ecc-ui-canvas await .claude/previews/pricing-card.html --reply "Card background is now --gray-800."
-# → {"status":"feedback","sessionEnded":true,"items":[{"kind":"finish","editCount":5,"exportPath":"…/pricing-card.edited.html",…}]}
-# → read the export, port the look into src/components/PricingCard.tsx, commit
-```
-
-**Mobile check of an existing component**
-
-```bash
-ecc-ui-canvas open .claude/previews/sidebar.html --viewport mobile
-ecc-ui-canvas await .claude/previews/sidebar.html
-```
+For full command walkthroughs (redesign before commit, mobile check), read [examples](references/examples.md).
 
 ## Anti-Patterns
 

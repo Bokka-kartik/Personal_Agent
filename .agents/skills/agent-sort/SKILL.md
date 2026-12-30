@@ -49,27 +49,7 @@ Use two buckets only:
 
 ## Evidence Sources
 
-Use repo-local evidence before making any classification:
-
-- file extensions
-- package managers and lockfiles
-- framework configs
-- CI and hook configs
-- build/test scripts
-- imports and dependency manifests
-- repo docs that explicitly describe the stack
-
-Useful commands include:
-
-```bash
-rg --files
-rg -n "typescript|react|next|supabase|django|spring|flutter|swift"
-cat package.json
-cat pyproject.toml
-cat Cargo.toml
-cat pubspec.yaml
-cat go.mod
-```
+Use repo-local evidence before making any classification. Read [evidence sources and table format](references/evidence.md) before reading the repo.
 
 ## Parallel Review Passes
 
@@ -108,22 +88,7 @@ Establish the real stack before classifying anything:
 
 ### 2. Build the evidence table
 
-For every candidate surface, record:
-
-- component path
-- component type
-- proposed bucket
-- repo evidence
-- short justification
-
-Use this format:
-
-```text
-skills/frontend-patterns | skill | DAILY | 84 .tsx files, next.config.ts present | core frontend stack
-skills/django-patterns   | skill | LIBRARY | no .py files, no pyproject.toml       | not active in this repo
-rules/typescript/*       | rules | DAILY | package.json + tsconfig.json            | active TS repo
-rules/python/*           | rules | LIBRARY | zero Python source files             | keep accessible only
-```
+For every candidate surface, record component path, component type, proposed bucket, repo evidence and a short justification, in the format in [evidence](references/evidence.md).
 
 ### 3. Decide DAILY vs LIBRARY
 
@@ -197,21 +162,4 @@ If the next step is broader context trimming, hand off to:
 
 ## Output Format
 
-Return the result in this order:
-
-```text
-STACK
-- language/framework/runtime summary
-
-DAILY
-- always-loaded items with evidence
-
-LIBRARY
-- searchable/reference items with evidence
-
-INSTALL PLAN
-- what should be installed, removed, or routed
-
-VERIFICATION
-- checks run and remaining gaps
-```
+Return STACK, DAILY, LIBRARY, INSTALL PLAN, VERIFICATION, in that order. Read the [output template](references/output-format.md) before reporting.

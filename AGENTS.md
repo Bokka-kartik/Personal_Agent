@@ -8,6 +8,7 @@ This repository is the source of truth for reusable agent skills.
 - When the user asks which skill applies, when or why it is selected, or whether to delegate, consult the [skill intent guide](docs/skill-intents.md) first. Open the canonical skill if you need execution instructions or details the guide does not cover.
 - Put reusable behavior in `.agents/skills/<name>/SKILL.md`.
 - Keep one selectable entry for each task and deliverable. Extend its methods in ordinary references. Check descriptions, triggers, host metadata and callers before adding a skill.
+- Keep every `SKILL.md` at 200 lines or fewer. Put detail in the skill's reference files.
 - Preserve each skill's supporting files and licenses.
 - Keep personal records, media, credentials, keys and other sensitive material out of the library. Do not inspect, copy or move such files.
 - Do not store credentials in this repository.

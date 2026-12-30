@@ -169,3 +169,7 @@ Skill folders include `find-skills`.
 Includes the adapted discovery guide. The CLI is a separate dependency.
 
 [LICENSE](find-skills/LICENSE)
+
+## elephant-goldfish-model
+
+The [fresh-reader review](plan-eng-review/references/fresh-reader-review.md) restates, in new wording, a review method from [google/elephant-goldfish-model](https://github.com/google/elephant-goldfish-model), licensed Apache-2.0. No files were copied.

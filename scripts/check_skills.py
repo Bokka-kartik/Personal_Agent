@@ -19,6 +19,8 @@ FRONTMATTER = re.compile(r"\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\Z)", re.S)
 # A tool name with an optional (pattern), so spaces inside the pattern do not split it.
 TOOL = re.compile(r"[^\s,()]+(?:\([^)]*\))?")
 UNRESTRICTED = {"Bash", "Bash(*)"}
+# Longer detail belongs in the skill's reference files.
+MAX_LINES = 200
 
 
 def validate(root, *, entries=None):
@@ -77,6 +79,9 @@ def validate(root, *, entries=None):
             tools = TOOL.findall(tools)
         if isinstance(tools, list) and any(str(tool).strip() in UNRESTRICTED for tool in tools):
             errors.append(f"{entry}: allowed-tools must not pre-approve unrestricted Bash")
+        lines = len(content.splitlines())
+        if lines > MAX_LINES:
+            errors.append(f"{entry}: {lines} lines, limit {MAX_LINES}; move detail into references/")
         body = content[header.end():].strip()
         if not body:
             errors.append(f"{entry}: instructions after the front matter are empty")
