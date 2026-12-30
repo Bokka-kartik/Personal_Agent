@@ -102,6 +102,21 @@ function Assert-Unchanged([string]$Relative, $Before) {
     }
 }
 
+function Assert-SourcePath($File) {
+    Assert-OrdinaryDirectory (Split-Path -Parent $File.Source)
+    $item = Get-Item -LiteralPath $File.Source -Force
+    if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $item.LinkType -eq 'HardLink') {
+        throw "Refusing to sync a linked entry: $($File.Relative)"
+    }
+    if ($item.PSIsContainer) { throw "File/directory conflict at $($File.Source)" }
+}
+
+function Assert-SourceHash($File, [string]$Path) {
+    if ((Get-Sha256 $Path) -ne $File.Hash) {
+        throw "Source changed during sync: $($File.Relative). Review it and retry."
+    }
+}
+
 if ($Target -eq $source -or
     $Target.StartsWith("$source$([IO.Path]::DirectorySeparatorChar)", [StringComparison]::OrdinalIgnoreCase)) {
     throw 'Choose a target outside the source skills directory.'
@@ -203,12 +218,30 @@ if ($PSCmdlet.ShouldProcess($Target, "Sync $($plan.Count) skill files")) {
     # Prompting can take time. Revalidate the whole batch before the first write.
     Assert-OrdinaryDirectory $Target
     Assert-Unchanged $manifestName $manifestHash
-    foreach ($file in $plan) { Assert-Unchanged $file.Relative $file.Before }
     foreach ($file in $plan) {
-        [void][IO.Directory]::CreateDirectory((Split-Path -Parent $file.Destination))
-        if ($file.Before) { Assert-Unchanged $file.Relative $file.Before }
-        [IO.File]::Copy($file.Source, $file.Destination, [bool]$file.Before)
-        $manifest[$file.Relative] = $file.Hash
+        Assert-SourcePath $file
+        Assert-SourceHash $file $file.Source
+        Assert-Unchanged $file.Relative $file.Before
+    }
+    foreach ($file in $plan) {
+        # Check the actual bytes to be installed without reopening the source after hashing.
+        Assert-SourcePath $file
+        $parent = Split-Path -Parent $file.Destination
+        [void][IO.Directory]::CreateDirectory($parent)
+        $staged = Join-Path $parent ([IO.Path]::GetRandomFileName())
+        [IO.File]::Copy($file.Source, $staged)
+        try {
+            Assert-SourceHash $file $staged
+            Assert-Unchanged $file.Relative $file.Before
+            if ($file.Before) {
+                [IO.File]::Replace($staged, $file.Destination, [NullString]::Value)
+            } else {
+                [IO.File]::Move($staged, $file.Destination)
+            }
+            $manifest[$file.Relative] = $file.Hash
+        } finally {
+            if ([IO.File]::Exists($staged)) { [IO.File]::Delete($staged) }
+        }
     }
     [void][IO.Directory]::CreateDirectory($Target)
     $lines = [string[]]@($manifest.Keys | Sort-Object |

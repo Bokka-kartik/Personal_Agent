@@ -1,4 +1,5 @@
 """Installer behavior against a small fake library. Never touches the user profile."""
+import hashlib
 import os
 from pathlib import Path
 import shutil
@@ -102,23 +103,60 @@ class SyncSkillsTests(unittest.TestCase):
         self.assertEqual(alias.read_bytes(), before)
         self.assertEqual(self.installed("alpha/SKILL.md"), "alpha/SKILL.md")
 
-    def test_save_after_planning_does_not_get_overwritten(self):
+    def reject_late_change(self, change, *, force=False):
         self.sync()
+        manifest = (self.target / ".sync-manifest").read_bytes()
         self.write(self.library / "alpha/SKILL.md", "update")
         self.write(self.library / "beta/SKILL.md", "update")
         self.write(self.library / "alpha/probe.pyc", "skip")
         # The first skipped-file message occurs after planning and before confirmation.
         result = subprocess.run(
             [SHELL, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command",
-             "& ./repo/sync-skills.ps1 -Target ./target | ForEach-Object { "
-             "if ($_ -eq 'Skipped: alpha/probe.pyc') { "
-             "[IO.File]::WriteAllText((Join-Path $PWD 'target/beta/SKILL.md'), 'late edit') } }"],
+             "& ./repo/sync-skills.ps1 -Target ./target " + ("-Force " if force else "") +
+             "| ForEach-Object { if ($_ -eq 'Skipped: alpha/probe.pyc') { " + change + " } }"],
             cwd=self.root, capture_output=True, text=True, errors="replace",
         )
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("changed during sync", result.stderr)
-        self.assertEqual(self.installed("beta/SKILL.md"), "late edit")
+        self.assertNotEqual(result.returncode, 0, result.stdout)
         self.assertEqual(self.installed("alpha/SKILL.md"), "alpha/SKILL.md")
+        self.assertEqual((self.target / ".sync-manifest").read_bytes(), manifest)
+        return result.stderr
+
+    def test_save_after_planning_does_not_get_overwritten(self):
+        error = self.reject_late_change(
+            "[IO.File]::WriteAllText((Join-Path $PWD 'target/beta/SKILL.md'), 'late edit')")
+        self.assertIn("changed during sync", error)
+        self.assertEqual(self.installed("beta/SKILL.md"), "late edit")
+
+    def test_source_save_after_planning_stops_before_any_copy(self):
+        error = self.reject_late_change(
+            "[IO.File]::WriteAllText((Join-Path $PWD 'repo/.agents/skills/beta/SKILL.md'), 'edited')")
+        self.assertIn("changed during sync", error)
+        self.assertEqual(self.installed("beta/SKILL.md"), "beta/SKILL.md")
+
+    def test_source_replaced_by_same_content_hard_link_stops_even_with_force(self):
+        self.write(self.root / "other.txt", "update")
+        try:
+            os.link(self.root / "other.txt", self.root / "replacement")
+        except OSError as error:
+            self.skipTest(f"Hard links unavailable: {error}")
+        error = self.reject_late_change(
+            "[IO.File]::Replace((Join-Path $PWD 'replacement'), "
+            "(Join-Path $PWD 'repo/.agents/skills/beta/SKILL.md'), [NullString]::Value)", force=True)
+        self.assertIn("linked entry", error)
+        self.assertEqual(self.installed("beta/SKILL.md"), "beta/SKILL.md")
+
+    def test_source_parent_redirected_after_planning_stops_before_any_copy(self):
+        self.write(self.root / "other/SKILL.md", "update")
+        try:
+            (self.root / "redirect").symlink_to(self.root / "other", target_is_directory=True)
+        except OSError as error:
+            self.skipTest(f"Directory links unavailable: {error}")
+        error = self.reject_late_change(
+            "$beta = Join-Path $PWD 'repo/.agents/skills/beta'; "
+            "[IO.Directory]::Move($beta, (Join-Path $PWD 'original')); "
+            "[IO.Directory]::Move((Join-Path $PWD 'redirect'), $beta)")
+        self.assertIn("ordinary directory", error)
+        self.assertEqual(self.installed("beta/SKILL.md"), "beta/SKILL.md")
 
     def test_unchanged_install_refreshes(self):
         self.sync()
@@ -127,6 +165,8 @@ class SyncSkillsTests(unittest.TestCase):
         self.write(self.target / "local-only.txt", "mine")
         self.sync()
         self.assertEqual(self.installed("alpha/SKILL.md"), "new version")
+        digest = hashlib.sha256((self.target / "alpha/SKILL.md").read_bytes()).hexdigest().upper()
+        self.assertIn(f"{digest} alpha/SKILL.md", self.installed(".sync-manifest").splitlines())
         self.assertEqual(self.installed("local-only.txt"), "mine")
 
     def test_local_changes_stop_the_whole_sync(self):
