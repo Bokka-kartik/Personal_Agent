@@ -46,6 +46,12 @@ BMad module manifests register workflow names and resolve their installed folder
 
 Review Judge's deep review consults the inspection criteria under [its gstack references](../.agents/skills/review-judge/references/gstack/README.md). The imported workflow sections there are provenance only and do not authorize fixes during a read-only review.
 
+### Retired integrations
+
+For command warnings and edit boundaries, check [runtime safeguards](../.agents/skills/REQUIREMENTS.md#command-and-edit-safeguards). Guidance alone cannot enforce a tool restriction. An explicit request for an external gstack workflow still needs its compatible runtime, helpers, hooks and any required reviewers. Report missing phases as blocked.
+
+For ECC-specific contributions, use [ECC contribution review](../.agents/skills/ecc-contribution-review/SKILL.md) and the target checkout’s current conventions and validation gates. The retired conventions snapshot described one upstream repository. General style questions use [Coding Standards](../.agents/skills/coding-standards/SKILL.md).
+
 ## Verifying discovery
 
 Use a clean temporary install to check the current library. Sync preserves extra files, including retired entries from older installations. Compare paths in each host's discovery list with the repository before attributing a collision to it.

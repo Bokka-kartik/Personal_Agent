@@ -75,8 +75,6 @@ provenance, metadata and callers. Creating a custom skill, applying an
 extension, merging, rerouting, replacing or removing anything requires
 separate user approval.
 
-## Record approved changes
-
-If the project keeps an audit log in `Docs/Audit/`, then once an approved change
-is made, add a short entry to the file for that type of work, in the format the
-folder's `README.md` gives.
+If the project keeps a skill audit log, identify any missing records in the
+recommendation. The implementer records approved changes under the project's
+rules. An audit alone leaves the log unchanged.

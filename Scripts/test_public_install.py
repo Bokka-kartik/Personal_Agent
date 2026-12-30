@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,6 +13,20 @@ LIB = ROOT / ".agents/skills"
 
 
 class PublicInstallTests(unittest.TestCase):
+    def test_orphan_check_covers_both_document_directory_spellings(self):
+        for folder in ("docs", "Docs"):
+            with self.subTest(folder=folder), tempfile.TemporaryDirectory() as tmp:
+                docs = Path(tmp) / folder
+                docs.mkdir()
+                (docs / "Unlinked.md").write_text("# Unlinked\n")
+                result = subprocess.run(
+                    [sys.executable, "-B", LIB / "docs-governance/scripts/audit-docs.py",
+                     "--root", tmp, "--scope", "artifacts"],
+                    capture_output=True, encoding="utf-8", env=dict(os.environ, PYTHONUTF8="1"),
+                )
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(f"{folder}/Unlinked.md", result.stdout)
+
     def test_documentation_audit(self):
         result = subprocess.run(
             [sys.executable, "-B", LIB / "docs-governance/scripts/audit-docs.py",
@@ -51,6 +66,38 @@ class PublicInstallTests(unittest.TestCase):
         self.assertLess(compat.index("test -f scripts/ci/validate-skill-host-compat.js"),
                         compat.index("node scripts/ci/validate-skill-host-compat.js"))
         self.assertTrue((LIB / "REQUIREMENTS.md").is_file())
+
+    def test_unattended_build_without_a_required_reviewer_blocks(self):
+        skill = LIB / "bmad-build-auto"
+        workflow = (skill / "workflow.md").read_text(encoding="utf-8")
+        policy = workflow.split("## Subagents\n", 1)[1].split("\n## ", 1)[0]
+        review = (skill / "step-04-review.md").read_text(encoding="utf-8")
+
+        # The workflow overrides step instructions when no authorized session is available.
+        self.assertNotRegex(policy, r"(?i)(do not|never) halt for missing subagents")
+        actions = dict(re.findall(r"^\|\s*([^|\n]+?)\s*\|\s*([^|\n]+?)\s*\|$", policy, re.M))
+        required = actions["Required independent review"]
+        for rule in (required, review.split("### Classify", 1)[0]):
+            self.assertIn("HALT", rule)
+            self.assertIn("`blocked`", rule)
+            self.assertIn("`required independent review unavailable`", rule)
+            self.assertRegex(rule, r"(?i)do not finalize or commit")
+        self.assertNotIn("inline", required.lower())
+        self.assertIn("inline", actions["Other work"].lower())
+
+    def test_graphify_detection_does_not_install_software(self):
+        setup = (LIB / "graphify/references/pipeline-setup.md").read_text(encoding="utf-8")
+        detect = setup.split("```bash\n", 1)[1].split("```", 1)[0]
+        self.assertNotRegex(detect, r"uv tool (run|install)|pip install|--break-system-packages")
+        self.assertLess(detect.index("import graphify"), detect.index("mkdir -p graphify-out"))
+        self.assertIn("exit 1", detect[:detect.index("mkdir -p graphify-out")])
+
+    def test_shared_notices_and_consolidated_references_resolve(self):
+        for doc in [LIB / "THIRD_PARTY_NOTICES.md", LIB / "REQUIREMENTS.md",
+                    *LIB.glob("*/references/*.md")]:
+            for link in re.findall(r"\]\(([^)#\s]+)(?:#[^)]*)?\)", doc.read_text(encoding="utf-8")):
+                if "://" not in link and (link.endswith("/SKILL.md") or doc.parent == LIB):
+                    self.assertTrue((doc.parent / link).is_file(), (doc, link))
 
     def test_section_files(self):
         for manifest in LIB.rglob("sections/manifest.json"):

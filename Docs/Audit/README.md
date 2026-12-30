@@ -26,8 +26,14 @@ YYYY-MM-DD · `skill-name`
 What was combined or changed, why, and anything lost or untested.
 ```
 
-- Name every skill in backticks. The check fails if an added, removed or
-  re-described skill is not named in an entry.
+- Use a new combination of heading and date across the log. On the next
+  line write the date, a middle dot and each affected skill name in backticks.
+- Record every changed skill folder, including body, metadata and support
+  changes. For renames and consolidations include both old and new names.
+  Describe the evidence and remaining limits in the following paragraph.
+- The overlap check compares records with the Git baseline. Moving an old
+  entry or editing its explanation does not count. Once the log exists,
+  removing this README fails the check.
 - **Before git history** means the date is unknown.
 - **Likely** means it was worked out from names or matching files, and nothing
   states it.

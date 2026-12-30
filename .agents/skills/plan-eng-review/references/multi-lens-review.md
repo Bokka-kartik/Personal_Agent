@@ -1,8 +1,10 @@
 # Ordered multi-lens review
 
 For "autoplan", "full review" or a request for several plan reviews at once. Run
-every lens yourself in this session. Do not launch other agents or outside
-reviewers.
+the applicable lenses in this session. Label them as inline. If the request
+or project requires an independent reviewer or an external workflow, verify
+availability and permission first. A local pass cannot satisfy that requirement.
+Report any missing required phase as blocked and withhold a passing verdict.
 
 ## Order
 

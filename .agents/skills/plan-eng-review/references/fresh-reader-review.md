@@ -10,7 +10,7 @@ that the document may not. A reader without that context shows what is missing.
 The reader must not have seen the conversation that produced the design.
 
 - If you wrote or helped write it, give it to one fresh session, within the
-  session budget. Say so before launching. Pass only the document, the files it
+  session budget and [delegation checks](../../dispatching-parallel-agents/SKILL.md). Say so before launching. Pass only the document, the files it
   references and these instructions. No summary, no hints, no expected findings.
 - If you have not seen that conversation, you are the fresh reader.
 - If neither is possible, ask the user to run this in a new chat. Do not call a
@@ -43,5 +43,5 @@ marked `unverified`.
 ## Finish
 
 The lead checks each citation, then reports what survives. The review stays
-read-only. After the user approves edits and they are made, allow one re-check.
+read-only. After the user approves edits and they are made, allow one re-check within the remaining session budget.
 A review of a design does not replace code review or tests.

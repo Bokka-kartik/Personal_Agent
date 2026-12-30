@@ -14,7 +14,7 @@ This repository is the source of truth for reusable agent skills.
 - Keep personal records, media, credentials, keys and other sensitive material out of the library. Do not inspect, copy or move such files.
 - Do not store credentials in this repository.
 - Prefer the smallest complete change. Preserve existing user changes.
-- Before a destructive command, say exactly what it affects and wait for approval.
+- Follow the [command and edit safeguards](.agents/skills/REQUIREMENTS.md#command-and-edit-safeguards). Before a destructive command, say exactly what it affects and wait for approval.
 - When the user limits which files or folders may change, stay inside that scope and ask before editing outside it.
 - Verify skill entry points and the installer after layout changes.
 - After adding, renaming or re-describing a skill, run `python Scripts/build_skill_index.py`.
@@ -40,8 +40,10 @@ match. Report unavailable evidence explicitly. Recommendations alone do
 not authorize edits to originals, custom skills, merges or removals.
 
 When a new skill overlaps an existing one, propose the combined skill and wait
-for approval. Record every added, removed, merged or changed skill in the
-[audit log](Docs/Audit/README.md).
+for approval. The implementer records each changed skill in a new dated
+[audit entry](Docs/Audit/README.md), including additions, removals, both
+sides of a rename or consolidation, body edits, metadata and supporting files.
+One entry may cover several skills. Review alone leaves the log unchanged.
 
 ## Before delegating
 

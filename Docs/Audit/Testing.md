@@ -1,5 +1,12 @@
 # Testing and debugging
 
+## Preserve regression evidence
+2026-12-30 · `verify-and-stop`
+
+[Exploratory testing](../../.agents/skills/verify-and-stop/references/exploratory-testing.md)
+retains the original report and calls for replay against the requested build.
+Repairs stay separate from verification. No live browser replay was performed.
+
 ## Exploratory testing joined proof
 2026-12-30 · `qa` → `verify-and-stop`
 

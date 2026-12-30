@@ -2,7 +2,7 @@
 
 Assemble completed [profile cards](benchmark-scoring.md) into a report that
 answers: whom do we compete with, how, and where is the defensible white space?
-Do not start with cards missing.
+Check the positioning brief and both axes against the cards. Stop if a card or its supporting evidence is missing.
 
 1. **Executive summary:** three to five findings and the top moves, no method.
 2. **Landscape map:** at least one 2x2, preferably the tension plot, placing the

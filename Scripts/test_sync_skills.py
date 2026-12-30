@@ -1,4 +1,5 @@
 """Installer behavior against a small fake library. Never touches the user profile."""
+import hashlib
 import os
 from pathlib import Path
 import shutil
@@ -41,6 +42,122 @@ class SyncSkillsTests(unittest.TestCase):
     def installed(self, name):
         return (self.target / name).read_text(encoding="utf-8")
 
+    def test_invalid_manifest_stops_before_copy_even_with_force(self):
+        for text in ("local notes\n", "A" * 64 + " ../other.txt\n",
+                     "A" * 64 + " alpha/SKILL.md\n" + "B" * 64 + " alpha/SKILL.md\n"):
+            with self.subTest(text=text):
+                self.write(self.target / ".sync-manifest", text)
+                self.assertIn("Invalid .sync-manifest", self.sync("-Force", ok=False))
+                self.assertEqual(self.installed(".sync-manifest"), text)
+                self.assertFalse((self.target / "alpha").exists())
+
+    def test_manifest_name_is_reserved(self):
+        self.write(self.library / ".sync-manifest", "foreign manifest")
+        self.assertIn("reserved", self.sync(ok=False))
+        self.assertFalse(self.target.exists())
+
+    def test_legacy_extra_entry_is_visible_without_a_manifest(self):
+        self.write(self.target / "retired/SKILL.md", "keep this")
+        self.write(self.target / "local/notes.txt", "mine")
+        for args in (("-WhatIf",), ()):
+            output = self.sync(*args)
+            self.assertIn("Extra entry (not deleted): retired/SKILL.md", output)
+            self.assertNotIn("local/notes.txt", output)
+            self.assertEqual(self.installed("retired/SKILL.md"), "keep this")
+
+    def test_selected_skills_include_shared_notices_without_other_entries(self):
+        for path in ("beta/LICENSE", "beta/NOTICE.md", "beta/licenses/MIT-example.txt",
+                     "beta/TRADEMARK.md", "beta/LICENSING.md"):
+            self.write(self.library / path, path)
+        self.sync("-Skill", "alpha")
+        self.assertEqual(self.installed("beta/LICENSE"), "beta/LICENSE")
+        self.assertEqual(self.installed("beta/NOTICE.md"), "beta/NOTICE.md")
+        self.assertTrue((self.target / "beta/licenses/MIT-example.txt").is_file())
+        self.assertTrue((self.target / "beta/TRADEMARK.md").is_file())
+        self.assertTrue((self.target / "beta/LICENSING.md").is_file())
+        self.assertFalse((self.target / "beta/SKILL.md").exists())
+
+    def test_hard_linked_destination_stops_before_copy(self):
+        self.sync()
+        alias = self.root / "other.txt"
+        try:
+            os.link(self.target / "beta/SKILL.md", alias)
+        except OSError as error:
+            self.skipTest(f"Hard links unavailable: {error}")
+        self.write(self.library / "alpha/SKILL.md", "new alpha")
+        self.write(self.library / "beta/SKILL.md", "new beta")
+        self.assertIn("linked entry", self.sync("-Force", ok=False))
+        self.assertEqual(alias.read_text(encoding="utf-8"), "beta/SKILL.md")
+        self.assertEqual(self.installed("alpha/SKILL.md"), "alpha/SKILL.md")
+
+    def test_manifest_hard_link_is_preserved(self):
+        self.sync()
+        alias = self.root / "other.txt"
+        try:
+            os.link(self.target / ".sync-manifest", alias)
+        except OSError as error:
+            self.skipTest(f"Hard links unavailable: {error}")
+        before = alias.read_bytes()
+        self.write(self.library / "alpha/SKILL.md", "update")
+        self.assertIn("linked entry", self.sync(ok=False))
+        self.assertEqual(alias.read_bytes(), before)
+        self.assertEqual(self.installed("alpha/SKILL.md"), "alpha/SKILL.md")
+
+    def reject_late_change(self, change, *, force=False):
+        self.sync()
+        manifest = (self.target / ".sync-manifest").read_bytes()
+        self.write(self.library / "alpha/SKILL.md", "update")
+        self.write(self.library / "beta/SKILL.md", "update")
+        self.write(self.library / "alpha/probe.pyc", "skip")
+        # The first skipped-file message occurs after planning and before confirmation.
+        result = subprocess.run(
+            [SHELL, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command",
+             "& ./repo/sync-skills.ps1 -Target ./target " + ("-Force " if force else "") +
+             "| ForEach-Object { if ($_ -eq 'Skipped: alpha/probe.pyc') { " + change + " } }"],
+            cwd=self.root, capture_output=True, text=True, errors="replace",
+        )
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(self.installed("alpha/SKILL.md"), "alpha/SKILL.md")
+        self.assertEqual((self.target / ".sync-manifest").read_bytes(), manifest)
+        return result.stderr
+
+    def test_save_after_planning_does_not_get_overwritten(self):
+        error = self.reject_late_change(
+            "[IO.File]::WriteAllText((Join-Path $PWD 'target/beta/SKILL.md'), 'late edit')")
+        self.assertIn("changed during sync", error)
+        self.assertEqual(self.installed("beta/SKILL.md"), "late edit")
+
+    def test_source_save_after_planning_stops_before_any_copy(self):
+        error = self.reject_late_change(
+            "[IO.File]::WriteAllText((Join-Path $PWD 'repo/.agents/skills/beta/SKILL.md'), 'edited')")
+        self.assertIn("changed during sync", error)
+        self.assertEqual(self.installed("beta/SKILL.md"), "beta/SKILL.md")
+
+    def test_source_replaced_by_same_content_hard_link_stops_even_with_force(self):
+        self.write(self.root / "other.txt", "update")
+        try:
+            os.link(self.root / "other.txt", self.root / "replacement")
+        except OSError as error:
+            self.skipTest(f"Hard links unavailable: {error}")
+        error = self.reject_late_change(
+            "[IO.File]::Replace((Join-Path $PWD 'replacement'), "
+            "(Join-Path $PWD 'repo/.agents/skills/beta/SKILL.md'), [NullString]::Value)", force=True)
+        self.assertIn("linked entry", error)
+        self.assertEqual(self.installed("beta/SKILL.md"), "beta/SKILL.md")
+
+    def test_source_parent_redirected_after_planning_stops_before_any_copy(self):
+        self.write(self.root / "other/SKILL.md", "update")
+        try:
+            (self.root / "redirect").symlink_to(self.root / "other", target_is_directory=True)
+        except OSError as error:
+            self.skipTest(f"Directory links unavailable: {error}")
+        error = self.reject_late_change(
+            "$beta = Join-Path $PWD 'repo/.agents/skills/beta'; "
+            "[IO.Directory]::Move($beta, (Join-Path $PWD 'original')); "
+            "[IO.Directory]::Move((Join-Path $PWD 'redirect'), $beta)")
+        self.assertIn("ordinary directory", error)
+        self.assertEqual(self.installed("beta/SKILL.md"), "beta/SKILL.md")
+
     def test_unchanged_install_refreshes(self):
         self.sync()
         self.sync()
@@ -48,6 +165,8 @@ class SyncSkillsTests(unittest.TestCase):
         self.write(self.target / "local-only.txt", "mine")
         self.sync()
         self.assertEqual(self.installed("alpha/SKILL.md"), "new version")
+        digest = hashlib.sha256((self.target / "alpha/SKILL.md").read_bytes()).hexdigest().upper()
+        self.assertIn(f"{digest} alpha/SKILL.md", self.installed(".sync-manifest").splitlines())
         self.assertEqual(self.installed("local-only.txt"), "mine")
 
     def test_local_changes_stop_the_whole_sync(self):

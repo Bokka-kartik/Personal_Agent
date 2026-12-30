@@ -32,12 +32,21 @@ function Get-GitFiles {
     , $files
 }
 
+# The manifest uses one portable relative path per line.
+function Assert-SyncPath([string]$Relative) {
+    if ($Relative -match '[\\:\r\n]' -or $Relative -match '(^|/)(\.{0,2})(/|$)' -or
+        $Relative.Split('/')[0] -eq $manifestName) {
+        throw "Invalid $manifestName path: unsafe or reserved name."
+    }
+}
+
 # Lists source files as forward-slash paths relative to the skills directory.
 function Get-SourceFiles([string]$From, [string]$Prefix) {
     foreach ($item in Get-ChildItem -LiteralPath $From -Force) {
         $relative = "$Prefix$($item.Name)"
         if ($item.Name -match $excluded) { $skipped.Add($relative); continue }
-        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+        Assert-SyncPath $relative
+        if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $item.LinkType -eq 'HardLink') {
             throw "Refusing to sync a linked entry: $relative"
         }
         if ($item.PSIsContainer) {
@@ -57,7 +66,7 @@ function Get-Destination([string]$Relative) {
         $path = Join-Path $path $parts[$i]
         $item = Get-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
         if (-not $item) { continue }
-        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+        if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $item.LinkType -eq 'HardLink') {
             throw "Refusing to sync a linked entry: $Relative"
         }
         if ($item.PSIsContainer -ne ($i -lt $parts.Count - 1)) {
@@ -82,6 +91,32 @@ function Get-Sha256([string]$Path) {
     finally { $sha.Dispose() }
 }
 
+function Get-TargetHash([string]$Relative) {
+    $path = Get-Destination $Relative
+    if (Test-Path -LiteralPath $path) { Get-Sha256 $path }
+}
+
+function Assert-Unchanged([string]$Relative, $Before) {
+    if ((Get-TargetHash $Relative) -ne $Before) {
+        throw "Target changed during sync: $Relative. Review it and retry."
+    }
+}
+
+function Assert-SourcePath($File) {
+    Assert-OrdinaryDirectory (Split-Path -Parent $File.Source)
+    $item = Get-Item -LiteralPath $File.Source -Force
+    if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $item.LinkType -eq 'HardLink') {
+        throw "Refusing to sync a linked entry: $($File.Relative)"
+    }
+    if ($item.PSIsContainer) { throw "File/directory conflict at $($File.Source)" }
+}
+
+function Assert-SourceHash($File, [string]$Path) {
+    if ((Get-Sha256 $Path) -ne $File.Hash) {
+        throw "Source changed during sync: $($File.Relative). Review it and retry."
+    }
+}
+
 if ($Target -eq $source -or
     $Target.StartsWith("$source$([IO.Path]::DirectorySeparatorChar)", [StringComparison]::OrdinalIgnoreCase)) {
     throw 'Choose a target outside the source skills directory.'
@@ -97,19 +132,29 @@ $selected = $sourceFiles
 if ($PSBoundParameters.ContainsKey('Skill')) {
     # "powershell -File" passes a,b as one string, so split on commas too.
     $names = @($Skill -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
-    $known = @($sourceFiles | Where-Object { $_.Contains('/') } | ForEach-Object { $_.Split('/')[0] } | Select-Object -Unique)
+    $known = @($sourceFiles | Where-Object { $_ -match '^[^/]+/SKILL\.md$' } | ForEach-Object { $_.Split('/')[0] } | Select-Object -Unique)
     $unknown = @($names | Where-Object { $known -notcontains $_ })
     if (-not $names -or $unknown) { throw "Unknown skill: $($unknown -join ', ')" }
-    # Top-level files (licenses, notices, requirements) are always installed.
-    $selected = @($sourceFiles | Where-Object { -not $_.Contains('/') -or $names -contains $_.Split('/')[0] })
+    # Shared notices live under sibling owners. Preserve their relative links.
+    $selected = @($sourceFiles | Where-Object {
+        -not $_.Contains('/') -or $names -contains $_.Split('/')[0] -or
+        $_ -match '/(LICENSE(-MIT)?|LICENSING\.md|TRADEMARK\.md|NOTICE(\.md)?|[^/]+-LICENSE\.txt|licenses/[^/]+\.txt)$'
+    })
 }
 
 # The manifest records what earlier runs wrote, one "<sha256> <path>" per line.
 $manifestPath = Get-Destination $manifestName
 $manifest = New-Object 'System.Collections.Generic.Dictionary[string,string]' $paths
-if (Test-Path -LiteralPath $manifestPath) {
+$manifestHash = Get-TargetHash $manifestName
+if ($manifestHash) {
     foreach ($line in [IO.File]::ReadAllLines($manifestPath)) {
-        if ($line -match '^([0-9A-F]{64}) (.+)$') { $manifest[$Matches[2]] = $Matches[1] }
+        if ($line -notmatch '^([0-9A-F]{64}) (.+)$') {
+            throw "Invalid $manifestName record. Preserve the file and check the target."
+        }
+        $hash, $relative = $Matches[1], $Matches[2]
+        Assert-SyncPath $relative
+        if ($manifest.ContainsKey($relative)) { throw "Invalid $manifestName duplicate path." }
+        $manifest[$relative] = $hash
     }
 }
 
@@ -123,11 +168,14 @@ foreach ($relative in $selected) {
         Destination = Get-Destination $relative
     }
     $file.Hash = Get-Sha256 $file.Source
+    $file.Before = if (Test-Path -LiteralPath $file.Destination) { Get-Sha256 $file.Destination }
+    if ($file.Before -eq $file.Hash) {
+        $manifest[$relative] = $file.Hash
+        continue
+    }
     $plan += $file
-    if (-not (Test-Path -LiteralPath $file.Destination)) { continue }
-    $current = Get-Sha256 $file.Destination
-    if ($current -eq $file.Hash) { continue }
-    if ($manifest.ContainsKey($relative) -and $manifest[$relative] -eq $current) {
+    if (-not $file.Before) { continue }
+    if ($manifest.ContainsKey($relative) -and $manifest[$relative] -eq $file.Before) {
         $updates += $relative
     } else {
         $changed += $relative
@@ -138,9 +186,22 @@ $inSource = New-Object 'System.Collections.Generic.HashSet[string]' $paths
 foreach ($relative in $sourceFiles) { [void]$inSource.Add($relative) }
 
 foreach ($path in $skipped) { Write-Output "Skipped: $path" }
-foreach ($path in $manifest.Keys) {
-    if (-not $inSource.Contains($path) -and (Test-Path -LiteralPath (Join-Path $Target $path))) {
+foreach ($path in @($manifest.Keys)) {
+    if (-not (Test-Path -LiteralPath (Get-Destination $path))) {
+        [void]$manifest.Remove($path)
+    } elseif (-not $inSource.Contains($path)) {
         Write-Output "No longer in the source (not deleted): $path"
+    }
+}
+# Older installs had no manifest. Surface competing entries without claiming ownership.
+if (Test-Path -LiteralPath $Target) {
+    foreach ($folder in Get-ChildItem -LiteralPath $Target -Directory -Force) {
+        if ($folder.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
+        $entry = "$($folder.Name)/SKILL.md"
+        if (-not $inSource.Contains($entry) -and -not $manifest.ContainsKey($entry) -and
+            (Test-Path -LiteralPath (Join-Path $folder.FullName 'SKILL.md') -PathType Leaf)) {
+            Write-Output "Extra entry (not deleted): $entry"
+        }
     }
 }
 if ($WhatIfPreference) {
@@ -154,15 +215,48 @@ if ($changed -and -not $Force -and -not $WhatIfPreference) {
 }
 
 if ($PSCmdlet.ShouldProcess($Target, "Sync $($plan.Count) skill files")) {
+    # Prompting can take time. Revalidate the whole batch before the first write.
+    Assert-OrdinaryDirectory $Target
+    Assert-Unchanged $manifestName $manifestHash
     foreach ($file in $plan) {
-        [void][IO.Directory]::CreateDirectory((Split-Path -Parent $file.Destination))
-        Copy-Item -LiteralPath $file.Source -Destination $file.Destination -Force
-        $manifest[$file.Relative] = $file.Hash
+        Assert-SourcePath $file
+        Assert-SourceHash $file $file.Source
+        Assert-Unchanged $file.Relative $file.Before
+    }
+    foreach ($file in $plan) {
+        # Check the actual bytes to be installed without reopening the source after hashing.
+        Assert-SourcePath $file
+        $parent = Split-Path -Parent $file.Destination
+        [void][IO.Directory]::CreateDirectory($parent)
+        $staged = Join-Path $parent ([IO.Path]::GetRandomFileName())
+        [IO.File]::Copy($file.Source, $staged)
+        try {
+            Assert-SourceHash $file $staged
+            Assert-Unchanged $file.Relative $file.Before
+            if ($file.Before) {
+                [IO.File]::Replace($staged, $file.Destination, [NullString]::Value)
+            } else {
+                [IO.File]::Move($staged, $file.Destination)
+            }
+            $manifest[$file.Relative] = $file.Hash
+        } finally {
+            if ([IO.File]::Exists($staged)) { [IO.File]::Delete($staged) }
+        }
     }
     [void][IO.Directory]::CreateDirectory($Target)
     $lines = [string[]]@($manifest.Keys | Sort-Object |
-        Where-Object { Test-Path -LiteralPath (Join-Path $Target $_) } |
         ForEach-Object { "$($manifest[$_]) $_" })
-    [IO.File]::WriteAllLines($manifestPath, $lines)
+    $tempManifest = Join-Path $Target ([IO.Path]::GetRandomFileName())
+    try {
+        [IO.File]::WriteAllLines($tempManifest, $lines)
+        Assert-Unchanged $manifestName $manifestHash
+        if ($manifestHash) {
+            [IO.File]::Replace($tempManifest, $manifestPath, [NullString]::Value)
+        } else {
+            [IO.File]::Move($tempManifest, $manifestPath)
+        }
+    } finally {
+        if ([IO.File]::Exists($tempManifest)) { [IO.File]::Delete($tempManifest) }
+    }
     Write-Output "Synced $($plan.Count) skill files to $Target"
 }

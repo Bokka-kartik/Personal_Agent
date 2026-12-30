@@ -50,15 +50,18 @@ on_complete = ""
 
 # Handoff for the implementation subagent in step 03. The whole execution
 # recipe — a subagent by default, but an override may run it any other way
-# (a different model, an external coding tool via bash). {plan_file} is
-# substituted at run time.
+# (a different model, an external coding tool via bash). Step 03 substitutes
+# {plan_file} and the child's reserved {remaining_sessions} at run time.
 
 implementation_handoff = """
 Launch a subagent with no prior conversation context, with this prompt:
 
 > Read {plan_file} fully and implement it — the plan is the sole source of truth. Load every file listed in its frontmatter `context:` before you start.
 >
-> Implement this plan yourself. Do not invoke `bmad-build`, `bmad-build-auto`, or `bmad-agent-dev`, and do not delegate the plan itself to another subagent. You may delegate only bounded subtasks with explicit deliverables; integrate their results and verify the complete implementation yourself.
+> Implement and verify the plan yourself. Do not invoke `bmad-build`, `bmad-build-auto`, or `bmad-agent-dev` or delegate the plan itself.
+>
+> remaining_sessions={remaining_sessions} for your entire subtree. Treat a missing or unverifiable allocation or route as zero. At zero, launch nobody. Work inline or return blocked if independence is required.
+> For each approved, bounded subtask, follow `dispatching-parallel-agents`. Deduct one session plus the child's reserved share before launch. Pass only that share and its scope onward, integrate the result and report usage. Account or model changes never replenish the budget.
 >
 > When done, report what you changed, how you verified it, and anything left incomplete or risky.
 >

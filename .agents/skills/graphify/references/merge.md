@@ -1,16 +1,17 @@
+<!-- Modified from Graphify for the Personal Agent skill library. -->
 # Step 3: collect, verify and merge (B3, B3.5, Part C)
 
-Run after [extraction.md](extraction.md), in order, then return to Step 4 in `SKILL.md`. SPEC_PATH is the same absolute path used in Step B0.
+After [extraction.md](extraction.md), start at Part C for code only or B3 for semantic chunks. Return to Step 4 in `SKILL.md`. SPEC_PATH is the same absolute path used in Step B0.
 
 **Step B3 - Collect, cache, and merge**
 
-Wait for all subagents. For each result:
+Wait for any delegated work. Check every expected chunk, including those processed inline. For each result:
 - Check that `graphify-out/.graphify_chunk_NN.json` exists on disk — this is the success signal
 - If the file exists and contains valid JSON with `nodes` and `edges`, include it and save to cache
-- If the file is missing, the subagent was likely dispatched as read-only (Explore type) — print a warning: "chunk N missing from disk — subagent may have been read-only. Re-run with general-purpose agent." Do not silently skip.
+- If a chunk is missing, name it and retry it inline when possible. Do not silently skip it.
 - If a subagent failed or returned invalid JSON, print a warning and skip that chunk - do not abort
 
-If more than half the chunks failed or are missing, stop and tell the user to re-run and ensure `subagent_type="general-purpose"` is used.
+If more than half the chunks failed or are missing, stop and report the missing coverage and causes you could verify.
 
 **Step B3.5 - Verify each reported file was actually read to its end**
 
@@ -50,7 +51,7 @@ else:
 
 Tell the user which files came up short and what was lost (the line counts are printed above). The nodes already extracted for those files are kept - they are still true - but the file is cached as partial and left unstamped in the manifest below, so the next `--update` re-dispatches it and replace-on-re-extract swaps the partial node set for a complete one. This is the same mechanism the library path uses for a truncated LLM response (#933, #1950), so both paths now recover instead of silently keeping a half-read file forever. A file a subagent did not report at all is not counted as partial - there is nothing to compare against - which is why the prompt rule in `extraction-spec.md` asks for the count in the first place.
 
-Merge all chunk files into `.graphify_semantic_new.json`. **After each Agent call completes, read the real token counts from the Agent tool result's `usage` field and write them back into the chunk JSON before merging** — the chunk JSON itself always has placeholder zeros. Then run:
+Merge all chunk files into `.graphify_semantic_new.json`. Use measured input and output counts from the host for each chunk when available. Inline work often lacks usage data. Treat missing counts and the template’s two zeros as unavailable. A code-only run or a full cache hit has no new semantic calls. Then run:
 ```bash
 $(cat graphify-out/.graphify_python) -c "
 import json, glob
@@ -59,18 +60,25 @@ from pathlib import Path
 chunks = sorted(glob.glob('graphify-out/.graphify_chunk_*.json'))
 all_nodes, all_edges, all_hyperedges = [], [], []
 total_in, total_out = 0, 0
+measured = True
 for c in chunks:
     d = json.loads(Path(c).read_text(encoding=\"utf-8\"))
     all_nodes += d.get('nodes', [])
     all_edges += d.get('edges', [])
     all_hyperedges += d.get('hyperedges', [])
-    total_in += d.get('input_tokens', 0)
-    total_out += d.get('output_tokens', 0)
+    incoming, outgoing = d.get('input_tokens'), d.get('output_tokens')
+    if incoming is None or outgoing is None or (incoming, outgoing) == (0, 0):
+        measured = False
+    else:
+        total_in += incoming
+        total_out += outgoing
+if not measured:
+    total_in = total_out = None
 Path('graphify-out/.graphify_semantic_new.json').write_text(json.dumps({
     'nodes': all_nodes, 'edges': all_edges, 'hyperedges': all_hyperedges,
     'input_tokens': total_in, 'output_tokens': total_out,
 }, indent=2, ensure_ascii=False), encoding=\"utf-8\")
-print(f'Merged {len(chunks)} chunks: {total_in:,} in / {total_out:,} out tokens')
+print(f'Merged {len(chunks)} chunks. Token usage', (total_in, total_out) if measured else 'unavailable')
 "
 ```
 

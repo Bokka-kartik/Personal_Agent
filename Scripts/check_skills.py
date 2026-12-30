@@ -18,7 +18,7 @@ NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 FRONTMATTER = re.compile(r"\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\Z)", re.S)
 # A tool name with an optional (pattern), so spaces inside the pattern do not split it.
 TOOL = re.compile(r"[^\s,()]+(?:\([^)]*\))?")
-UNRESTRICTED = {"Bash", "Bash(*)"}
+UNRESTRICTED = re.compile(r"Bash(?:\(\s*\*?\s*\))?")
 # Longer detail belongs in the skill's reference files.
 MAX_LINES = 200
 
@@ -76,8 +76,10 @@ def validate(root, *, entries=None):
             errors.append(f"{entry}: expected a nonempty description string")
         tools = meta.get("allowed-tools")
         if isinstance(tools, str):
-            tools = TOOL.findall(tools)
-        if isinstance(tools, list) and any(str(tool).strip() in UNRESTRICTED for tool in tools):
+            tools = [tools]
+        if isinstance(tools, list) and any(
+            UNRESTRICTED.fullmatch(tool) for item in tools for tool in TOOL.findall(str(item))
+        ):
             errors.append(f"{entry}: allowed-tools must not pre-approve unrestricted Bash")
         lines = len(content.splitlines())
         if lines > MAX_LINES:
@@ -111,10 +113,10 @@ def main():
     print(f"Validated {count} skill entries.")
     if entries is not None:
         try:
-            screen(args.root, args.overlap_base, entries)
-            missing = unrecorded(args.root, args.overlap_base, entries)
+            commit, changed = screen(args.root, args.overlap_base, entries)
+            missing = unrecorded(args.root, commit, changed)
             if missing:
-                print(f"No audit record in Docs/Audit/ for: {', '.join(missing)}", file=sys.stderr)
+                print(f"No new audit record in Docs/Audit/ for: {', '.join(missing)}", file=sys.stderr)
                 return 1
         except (OSError, ValueError) as exc:
             print(f"Overlap screen unavailable: {exc}", file=sys.stderr)

@@ -48,7 +48,7 @@ Includes local rewrites, workflow consolidation, routing and supporting scripts.
 
 Skill folders include `plan-eng-review`, `review-judge`.
 
-Includes the review support files under `review-judge/references/gstack`, the engineering review references and [the versioned release method](finishing-a-development-branch/references/release.md), rewritten from the former `ship` skill. The strategy and multi-lens plan review references are rewritten from the former `plan-ceo-review` and `autoplan` skills. The viability interview is rewritten from the former `office-hours` skill, and exploratory testing from the former `qa` skill.
+Includes the [command and edit safeguards](REQUIREMENTS.md#command-and-edit-safeguards) adapted from the retired guard workflows, the review support files under `review-judge/references/gstack`, the engineering review references and [the versioned release method](finishing-a-development-branch/references/release.md), rewritten from the former `ship` skill. The strategy and multi-lens plan review references are rewritten from the former `plan-ceo-review` and `autoplan` skills. The viability interview is rewritten from the former `office-hours` skill, and exploratory testing from the former `qa` skill.
 
 [LICENSE](GSTACK-LICENSE.txt) · [NOTICE.md](review-judge/references/gstack/upstream/NOTICE.md) · [licenses/Apache-2.0.txt](review-judge/references/gstack/upstream/licenses/Apache-2.0.txt) · [licenses/MIT-elaya.txt](review-judge/references/gstack/upstream/licenses/MIT-elaya.txt) · [licenses/MIT-hallmark.txt](review-judge/references/gstack/upstream/licenses/MIT-hallmark.txt) · [licenses/MIT-ibelick.txt](review-judge/references/gstack/upstream/licenses/MIT-ibelick.txt) · [licenses/MIT-pstack.txt](review-judge/references/gstack/upstream/licenses/MIT-pstack.txt) · [licenses/MIT-skill-diet.txt](review-judge/references/gstack/upstream/licenses/MIT-skill-diet.txt) · [licenses/MIT-tstack.txt](review-judge/references/gstack/upstream/licenses/MIT-tstack.txt)
 
@@ -97,6 +97,7 @@ The version marker identifies the skill package.
 Files marked as modified in this distribution
 
 - [graphify/SKILL.md](graphify/SKILL.md)
+- [Build](graphify/references/build.md), [extraction](graphify/references/extraction.md), [merge](graphify/references/merge.md), [pipeline setup](graphify/references/pipeline-setup.md) and [report](graphify/references/report.md) split from the entry and adapted here.
 
 ## Headroom
 

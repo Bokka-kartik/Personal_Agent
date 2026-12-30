@@ -1,3 +1,4 @@
+<!-- Modified from Graphify for the Personal Agent skill library. -->
 # Steps 4-6: build, health check, label, export
 
 Run in order after Part C ([merge.md](merge.md)). Then return to `SKILL.md` for Steps 6b-8 and Step 9.
@@ -31,7 +32,7 @@ if G.number_of_nodes() == 0:
     raise SystemExit(1)
 communities = cluster(G)
 cohesion = score_all(G, communities)
-tokens = {'input': extraction.get('input_tokens', 0), 'output': extraction.get('output_tokens', 0)}
+tokens = {'input': extraction.get('input_tokens') or 0, 'output': extraction.get('output_tokens') or 0}
 gods = god_nodes(G)
 surprises = surprising_connections(G, communities)
 labels = {cid: 'Community ' + str(cid) for cid in communities}
@@ -48,6 +49,8 @@ if not wrote:
     print('If this shrink is intentional (you deleted files), re-run a full build with --force.')
     raise SystemExit(1)
 report = generate(G, communities, cohesion, labels, gods, surprises, detection, tokens, 'INPUT_PATH', suggested_questions=questions)
+if extraction.get('input_tokens') is None or extraction.get('output_tokens') is None:
+    report = 'Token usage unavailable. Ignore token estimates based on placeholder counts.\n\n' + report
 Path('graphify-out/GRAPH_REPORT.md').write_text(report, encoding=\"utf-8\")
 analysis = {
     'communities': {str(k): v for k, v in communities.items()},
@@ -115,7 +118,7 @@ analysis   = json.loads(Path('graphify-out/.graphify_analysis.json').read_text(e
 G = build_from_json(extraction, root='INPUT_PATH', directed=IS_DIRECTED)
 communities = {int(k): v for k, v in analysis['communities'].items()}
 cohesion = {int(k): v for k, v in analysis['cohesion'].items()}
-tokens = {'input': extraction.get('input_tokens', 0), 'output': extraction.get('output_tokens', 0)}
+tokens = {'input': extraction.get('input_tokens') or 0, 'output': extraction.get('output_tokens') or 0}
 
 # LABELS - replace these with the names you chose above
 labels = LABELS_DICT
@@ -124,6 +127,8 @@ labels = LABELS_DICT
 questions = suggest_questions(G, communities, labels)
 
 report = generate(G, communities, cohesion, labels, analysis['gods'], analysis['surprises'], detection, tokens, 'INPUT_PATH', suggested_questions=questions)
+if extraction.get('input_tokens') is None or extraction.get('output_tokens') is None:
+    report = 'Token usage unavailable. Ignore token estimates based on placeholder counts.\n\n' + report
 Path('graphify-out/GRAPH_REPORT.md').write_text(report, encoding=\"utf-8\")
 Path('graphify-out/.graphify_labels.json').write_text(json.dumps({str(k): v for k, v in labels.items()}, ensure_ascii=False), encoding=\"utf-8\")
 # Re-export so graph.json nodes carry the curated community_name (#2490).

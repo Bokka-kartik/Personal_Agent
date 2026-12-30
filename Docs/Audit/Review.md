@@ -1,5 +1,13 @@
 # Review
 
+## Preserve required independent review
+2026-12-30 · `plan-eng-review`
+
+The [ordered review](../../.agents/skills/plan-eng-review/references/multi-lens-review.md)
+marks unavailable required phases as blocked. A fresh reader and any recheck
+share the original session budget. Actual reviewer availability depends on
+the host.
+
 ## Fresh-reader design review added
 2026-12-30 · `plan-eng-review`
 

@@ -24,7 +24,7 @@ failed_layers: '' # set at runtime: comma-separated list of lenses that failed o
 {{ workflow.thorough_lenses }}
 {% endif %}
 
-3. If a lens has no subagent, because none are available or the delegation budget is used up, run it inline yourself, one lens at a time, and report it as not independent.
+3. If a lens has no subagent, because none are available or the delegation budget is used up, read its instructions and run it inline, one lens at a time. Label it as inline. If independence is mandatory and unavailable, HALT and report the blocked check.
 
 4. **Lens failure handling**: If any lens fails, times out, or returns empty results, append the lens's `name` to `failed_layers` (comma-separated) and proceed with findings from the remaining lenses.
 

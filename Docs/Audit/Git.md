@@ -1,5 +1,13 @@
 # Git
 
+## Keep release preparation within scope
+2026-12-30 · `finishing-a-development-branch`
+
+Reconciliation with [PR #5](https://github.com/Bokka-kartik/Personal_Agent/pull/5)
+retains checks for unrelated staged work and sensitive outgoing content.
+Fetching, integrating the base, committing and publishing each require
+authorization. The release procedure was inspected without publishing.
+
 ## One skill for committing
 2026-12-30 · `caveman-commit`
 

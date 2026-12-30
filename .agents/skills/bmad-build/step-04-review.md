@@ -47,7 +47,7 @@ Announce skipped lenses first, then launch every active lens before handling any
 
 If a lens has no subagent, because none are available or the delegation budget is used up, run it inline yourself, one lens at a time, and report it as not independent.
 
-Write `lenses_ran` — the ids launched, in launch order — to `{plan_file}` frontmatter.
+Write `lenses_ran` — the IDs of completed lenses in execution order, including inline passes — to `{plan_file}` frontmatter. Identify inline passes in the triage log. If a required independent check could not run, HALT before presentation or commit and report the blocked check to the user.
 
 ### Classify
 
