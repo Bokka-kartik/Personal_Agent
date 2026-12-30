@@ -4,7 +4,6 @@ description: "Use when the user wants to design, redesign, shape, critique, audi
 version: 4.13.0
 license: Apache 2.0
 allowed-tools:
-  - Bash(npx impeccable *)
   - Bash(.agents/skills/impeccable/scripts/impeccable *)
 ---
 <!-- Modified from Impeccable for the Personal Agent skill library. -->
@@ -15,6 +14,8 @@ Core principles:
 - Finish the job. No hedging, no shortcuts: the deliverable is complete, except assets the user must provide.
 - Scale ambition to the surface's mode (see Modes). Persuade and Experience get full commitment: bold, distinct work with a point of view. On Operate and Read, ambition shows as precision and restraint, and patterns the visitor already knows earn their place.
 - Verify by looking at the rendered result at the sizes it ships at (web: `.agents/skills/impeccable/scripts/impeccable shot <page>`), and batch the checks: fix what one look shows before looking again.
+
+**Delegation budget:** every sub-agent step in this skill and its references is bounded: work in the main session by default; use at most one extra session across the whole task (earlier ones count) unless the user explicitly approves more. Do the remaining reviewer, producer or applier work inline and say it was not independent.
 
 ## Setup
 

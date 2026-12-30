@@ -8,6 +8,8 @@ license: MIT
 
 Orchestrate parallel AI agent sessions using dmux, a tmux pane manager for agent harnesses.
 
+**Delegation budget:** every pane or worker here counts as a session. Use at most one extra session across the whole task unless the user explicitly approves more; do the rest inline. Commit or merge only with the user's explicit approval.
+
 ## When to Activate
 
 Use for requests such as "use dmux to split this work" or "coordinate agents in tmux panes". For ordinary parallel tasks, use `dispatching-parallel-agents` when delegation is authorized.

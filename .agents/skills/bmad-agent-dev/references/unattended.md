@@ -8,17 +8,21 @@
 
 It fits when the decisions and patterns are settled, the tickets are well specified, and someone will read the results. The early, foundational tickets set those patterns, so they are built with `bmad-build`, where a person approves the plan.
 
-Each run needs a clean working tree on a branch that fits the ticket's epic, and subagents inside the worker. The tickets must live in the repository: in a tracker `mark` refuses, so a run cannot record its status.
+Each run needs a clean working tree on a branch that fits the ticket's epic. Subagents are optional. The tickets must live in the repository: in a tracker `mark` refuses, so a run cannot record its status.
 
 ## The loop
 
+Delegation budget: work in the main session by default; use at most one extra session across the whole task (earlier ones count) unless the user explicitly approves more. Each worker and each of its subagents counts, so before the loop tell the user how many sessions it needs and get approval. Without it, run tickets one at a time in the main session with lenses inline.
+
 1. Run `tickets.py next` and take the first `ready_to_start` row. Skip a `hitl` row and say so: the run does not read `hitl`, and part of that ticket needs a person.
 2. Honor the row's checkpoints, which the run never reads. `plan_checkpoint` on a ticket Sofia refined (`refined` in `find`'s output): a person approves its story file before the run. On one she did not: start the run with `Halt after planning.`, which stops it at `ready-for-dev`, wait for a person to approve the plan, then start it again. `done_checkpoint`: after that ticket's run, wait until a person says to continue.
-3. Start a worker whose whole instruction is to run the `bmad-build-auto` skill on `ticket <ref>`. The word `ticket` is required: a bare ref is read as a loose description, and its plan and status never reach the tree.
+3. Run `bmad-build-auto` on `ticket <ref>` inline or give that instruction to an authorized worker. The word `ticket` is required: a bare ref is read as a loose description, and its plan and status never reach the tree.
+
+   When the user explicitly approved commits for this loop, pass that approval to the run for local commits only. Without that, changes stay uncommitted, so stop after one ticket rather than stacking the next on a dirty tree.
 
    {{ workflow.unattended_worker }}
 4. Read the result from the plan at `find`'s `plan`, or from `tickets.py status`.
-   - `built`: the run finished. `followup_review_recommended: true` means review fixed a high finding or several medium ones: run the same ticket again, which goes straight to a fresh review pass.
+   - `built`: the run finished. `followup_review_recommended: true` means review fixed a high finding or several medium ones: report the requested follow-up. Run it only on a clean tree within the remaining session budget. Never commit just to unblock it.
    - `blocked`: see Blocked runs.
    - `deferred` in the frontmatter lists findings the run set aside: carry them into the report.
 5. Run `next` again and repeat until nothing is ready, a checkpoint waits for a person, or the user's limit is reached.
@@ -35,6 +39,6 @@ When review halts on `intent gap`, the run saves the attempted change as a `.pat
 
 ## Hand back
 
-Report per ticket: its `status`, its commits (`baseline_revision` to the next ticket's, or to `HEAD` for the last), what was deferred, and for a blocked one the reason and what clears it. The runs commit locally and never push. Say which tickets now wait for the user to accept them.
+Report per ticket: its `status`, its commits (`baseline_revision` to the next ticket's, or to `HEAD` for the last), what was deferred, and for a blocked one the reason and what clears it. The runs commit locally only when the user instructed it, and never push. Say which tickets now wait for the user to accept them.
 
 {{ workflow.unattended_after }}

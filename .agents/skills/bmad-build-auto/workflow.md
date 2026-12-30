@@ -34,7 +34,14 @@ If anything appears below, follow it as the final terminal instruction before ex
 
 ## Subagents
 
-Using subagents when instructed is mandatory. If you cannot, HALT with status `blocked` and blocking condition `no subagents`.
+These rules override every step and handoff. Default to inline work. Only the task lead starts with at most one extra session unless the user explicitly approves more. A worker uses only its assigned `remaining_sessions` (default zero). Count earlier launches and reservations across all steps, accounts and models.
+
+Before any launch follow `dispatching-parallel-agents` from the installed library. Reserve capacity for required independent review first. Charge each launch plus its exclusive descendant allocation before dispatch and pass that allocation explicitly, zero for reviewers. If the budget, policy or verified route is unavailable, apply the rule below.
+
+| Work | Action |
+| --- | --- |
+| Required independent review | HALT with status `blocked` and blocking condition `required independent review unavailable`. Do not finalize or commit. |
+| Other work | Run it inline, one item at a time, and record that it was not independent. |
 
 Launch all the subagents a step calls for in **one message** — several **blocking** calls awaited together in the same turn — then wait for all their results before continuing; a step that calls for one subagent is that same message with one call. Never split a step's launches across messages, and never run one detached. Never run a subagent in the background / detached / async (e.g. `run_in_background: true`), and never end your turn to "await a completion notification." This workflow runs unattended: there is no event loop to resume a yielded turn, so a backgrounded subagent never hands control back and the run stalls. The only sanctioned way to end a turn is the HALT protocol above with an explicit terminal `status`.
 

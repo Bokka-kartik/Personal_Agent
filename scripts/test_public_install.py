@@ -3,7 +3,6 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import sys
 import unittest
@@ -46,30 +45,44 @@ class PublicInstallTests(unittest.TestCase):
                 self.assertIn(f"## {anchor.capitalize()}\n", doc, name)
 
     def test_external_prerequisites_precede_commands(self):
-        bash = shutil.which("bash")
-        if sys.platform == "win32":
-            bash = Path(shutil.which("git")).parents[1] / "bin/bash.exe"
-        self.assertTrue(bash)
-        for name in ("autoplan", "plan-ceo-review", "office-hours", "ship", "qa"):
-            entry = (LIB / name / "SKILL.md").read_text(encoding="utf-8")
-            self.assertNotRegex(entry, r"(?m)^!`.*gstack-skill-load")
-            self.assertLess(entry.index("../REQUIREMENTS.md"), entry.index("## Shared preamble"))
-            check = entry.split("```bash\n", 1)[1].split("```", 1)[0]
-            self.assertIn("test -x", check)
-            result = subprocess.run([bash, "-c", check], cwd=ROOT,
-                                    env=dict(os.environ, HOME=str(ROOT / "absent-home")))
-            self.assertNotEqual(result.returncode, 0, name)
-        plan = (LIB / "autoplan/SKILL.md").read_text(encoding="utf-8")
-        for reviewer in ("plan-design-review", "plan-devex-review"):
-            self.assertIn(reviewer, plan)
-        self.assertIn("stop and report the blocked phase", plan)
         learn = (LIB / "caveman-learn/CLAUDE.md").read_text(encoding="utf-8")
         self.assertNotRegex(learn, r"\.\./\.\./(?:cli|mem)/")
         compat = (LIB / "skill-host-compat/SKILL.md").read_text(encoding="utf-8")
         self.assertLess(compat.index("test -f scripts/ci/validate-skill-host-compat.js"),
                         compat.index("node scripts/ci/validate-skill-host-compat.js"))
         self.assertTrue((LIB / "REQUIREMENTS.md").is_file())
-        self.assertNotIn("../docs/ship-policy.md", (LIB / "ship/DRIVER.md").read_text(encoding="utf-8"))
+
+    def test_unattended_build_without_a_required_reviewer_blocks(self):
+        skill = LIB / "bmad-build-auto"
+        workflow = (skill / "workflow.md").read_text(encoding="utf-8")
+        policy = workflow.split("## Subagents\n", 1)[1].split("\n## ", 1)[0]
+        review = (skill / "step-04-review.md").read_text(encoding="utf-8")
+
+        # The workflow overrides step instructions when no authorized session is available.
+        self.assertNotRegex(policy, r"(?i)(do not|never) halt for missing subagents")
+        actions = dict(re.findall(r"^\|\s*([^|\n]+?)\s*\|\s*([^|\n]+?)\s*\|$", policy, re.M))
+        required = actions["Required independent review"]
+        for rule in (required, review.split("### Classify", 1)[0]):
+            self.assertIn("HALT", rule)
+            self.assertIn("`blocked`", rule)
+            self.assertIn("`required independent review unavailable`", rule)
+            self.assertRegex(rule, r"(?i)do not finalize or commit")
+        self.assertNotIn("inline", required.lower())
+        self.assertIn("inline", actions["Other work"].lower())
+
+    def test_graphify_detection_does_not_install_software(self):
+        setup = (LIB / "graphify/references/pipeline-setup.md").read_text(encoding="utf-8")
+        detect = setup.split("```bash\n", 1)[1].split("```", 1)[0]
+        self.assertNotRegex(detect, r"uv tool (run|install)|pip install|--break-system-packages")
+        self.assertLess(detect.index("import graphify"), detect.index("mkdir -p graphify-out"))
+        self.assertIn("exit 1", detect[:detect.index("mkdir -p graphify-out")])
+
+    def test_shared_notices_and_consolidated_references_resolve(self):
+        for doc in [LIB / "THIRD_PARTY_NOTICES.md", LIB / "REQUIREMENTS.md",
+                    *LIB.glob("*/references/*.md")]:
+            for link in re.findall(r"\]\(([^)#\s]+)(?:#[^)]*)?\)", doc.read_text(encoding="utf-8")):
+                if "://" not in link and (link.endswith("/SKILL.md") or doc.parent == LIB):
+                    self.assertTrue((doc.parent / link).is_file(), (doc, link))
 
     def test_section_files(self):
         for manifest in LIB.rglob("sections/manifest.json"):

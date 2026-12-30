@@ -1,12 +1,21 @@
 ---
 name: caveman-commit
 description: >
-  Draft a git commit message following project rules, defaulting to Conventional Commits. Use for
-  "write a commit", "commit message", /commit or /caveman-commit.
+  Commit work: split changes into coherent commits, write messages that satisfy project hooks and
+  conventions, and commit when asked. Use for "commit these changes", "split into commits",
+  "commit message", /commit or /caveman-commit.
 ---
 <!-- Modified from Caveman for the Personal Agent skill library. -->
 
-Inspect the requested diff (staged by default) and recent subjects. If the diff is missing, ask for it. Describe the intent and suggest splitting unrelated changes.
+Pick the job from the request:
+
+| Request | Do |
+| --- | --- |
+| A commit message | Inspect the requested diff (staged by default) and recent subjects. Ask if the diff is missing. Output the message only. |
+| How to divide changes | Propose the commits, each with its message and files. Change nothing. |
+| Commit the changes | Group, check hooks, then commit. |
+
+Read [splitting and hooks](references/splitting-and-hooks.md) before proposing a split, when the diff holds more than one concern, and before running any commit.
 
 Follow the project's format and hooks first. If a hook requires a committer prefix, use `git config --get user.username`, falling back to `git config --get user.name`. If neither is set, ask. Never invent an identity or bypass a hook. Otherwise use the format below.
 
@@ -30,7 +39,7 @@ Follow the project's format and hooks first. If a hook requires a committer pref
 **What NEVER goes in:**
 - "This commit does X", "I", "we", "now", "currently" — the diff says what
 - "As requested by..." — use Co-authored-by trailer
-- "Generated with Claude Code" or any AI attribution — unless the user's own rule requires an `Assisted-by`/AI-attribution trailer, then add it as a trailer
+- "Generated with ..." or any AI attribution — unless the user's or project's rule requires an attribution trailer, then add it as a trailer
 - Emoji (unless project convention requires)
 - Restating the file name when scope already says it
 
@@ -63,4 +72,4 @@ Always include body for: breaking changes, security fixes, data migrations, anyt
 
 ## Boundaries
 
-Only generates the commit message. Does not run `git commit`, does not stage files, does not amend. Output the message as a code block ready to paste. "stop caveman-commit" or "normal mode": revert to verbose commit style.
+Stages and commits only when the user asked to commit. Never pushes, amends, rebases, tags or bypasses hooks without a specific request, and never bypasses hooks at all. Opening a pull request belongs to [Finishing a Development Branch](../finishing-a-development-branch/SKILL.md). For message-only requests, output the message as a code block ready to paste. "stop caveman-commit" or "normal mode": revert to verbose commit style.

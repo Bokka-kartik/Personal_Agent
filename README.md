@@ -2,7 +2,7 @@
 
 **Keep your agent workflows in one place. Reuse them across projects without copying project rules.**
 
-This edition includes 120 skills for planning changes, reviewing code, verifying results and other development tasks. Describe the task and name the target project. Which skills load depends on your agent, its permissions and the project's own instructions.
+This edition includes 106 skills for planning changes, reviewing code, verifying results and other development tasks. Describe the task and name the target project. Which skills load depends on your agent, its permissions and the project's own instructions.
 
 The library provides guidance and supporting scripts. Your agent handles execution. Check the [runtime requirements](.agents/skills/REQUIREMENTS.md) before using workflows that need external tools or services.
 
@@ -49,7 +49,9 @@ Review the skills and scripts before installing them. In PowerShell, preview the
 .\sync-skills.ps1
 ```
 
-The default destination is `%USERPROFILE%\.agents\skills`. Use `-Target` to choose a different directory. Sync updates matching files and preserves unrelated files at the destination.
+The default destination is `%USERPROFILE%\.agents\skills`. Use `-Target` to choose a different directory. Use `-Skill` to select skill entries and include shared license files, for example `-Skill review-judge,add-test`. Skills can link to sibling skills, so include those too.
+
+The installer records what it wrote in `.sync-manifest` at the destination. If you changed a file there, it lists the file and copies nothing. Save your change, then rerun with `-Force` to overwrite. Unrelated files are kept. Sync reports previously tracked files and extra skill entries without deleting them.
 
 [Project setup](docs/project-setup.md) · [Skill selection examples](docs/skill-intents.md) · [Repository rules](AGENTS.md)
 

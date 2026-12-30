@@ -1,13 +1,13 @@
 <!-- Modified from Caveman for the Personal Agent skill library. -->
 # caveman-commit
 
-Terse Conventional Commits. Why over what.
+Coherent commits with terse Conventional Commit messages. Why over what.
 
 ## What it does
 
 Follows local hooks and defaults to Conventional Commits. Subject ≤50 chars, hard cap 72. Imperative mood. Body only when the *why* is non-obvious or there are breaking changes. No AI attribution, no "this commit does X", no emoji unless the project uses them. Body always required for breaking changes, security fixes, data migrations, and reverts — future debuggers need the context.
 
-Outputs only the message. Does not stage, commit, or amend.
+Splits mixed changes into commits that each work on their own, and obeys commit hooks. Commits only when you ask. Never pushes or bypasses hooks. See [splitting and hooks](references/splitting-and-hooks.md).
 
 ## How to invoke
 
@@ -15,7 +15,7 @@ Outputs only the message. Does not stage, commit, or amend.
 /caveman-commit
 ```
 
-Also triggers on phrases like "write a commit", "commit message", "generate commit".
+Also triggers on phrases like "commit these changes", "split into commits", "commit message".
 
 ## Example output
 

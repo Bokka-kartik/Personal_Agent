@@ -1,9 +1,11 @@
 ---
 name: brainstorming
-description: Explore an open-ended idea, generate alternatives or weigh tradeoffs when the user wants help choosing a direction.
+description: Explore an open-ended idea, weigh tradeoffs, or pressure-test whether a product or startup idea is worth building (demand, target user, first wedge, office hours).
 ---
 
 # Brainstorming
+
+For a startup, product or internal venture where the question is whether anyone needs it, read the [viability interview](references/viability-interview.md) and follow it.
 
 Start from the outcome, audience and constraints the user has already supplied. Look at relevant examples before asking questions. If a missing fact would change the options, ask a focused question. Otherwise state the assumption and keep exploring.
 

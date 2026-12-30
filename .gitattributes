@@ -2,5 +2,4 @@
 .agents/skills/executing-plans/scripts/* text eol=lf
 .agents/skills/subagent-driven-development/scripts/* text eol=lf
 *.sh text eol=lf
-.agents/skills/*/bin/*-hook text eol=lf
 .agents/skills/impeccable/scripts/impeccable text eol=lf

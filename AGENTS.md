@@ -8,11 +8,25 @@ This repository is the source of truth for reusable agent skills.
 - When the user asks which skill applies, when or why it is selected, or whether to delegate, consult the [skill intent guide](docs/skill-intents.md) first. Open the canonical skill if you need execution instructions or details the guide does not cover.
 - Put reusable behavior in `.agents/skills/<name>/SKILL.md`.
 - Keep one selectable entry for each task and deliverable. Extend its methods in ordinary references. Check descriptions, triggers, host metadata and callers before adding a skill.
+- Keep every `SKILL.md` at 200 lines or fewer. Put detail in the skill's reference files.
 - Preserve each skill's supporting files and licenses.
 - Keep personal records, media, credentials, keys and other sensitive material out of the library. Do not inspect, copy or move such files.
 - Do not store credentials in this repository.
 - Prefer the smallest complete change. Preserve existing user changes.
+- Follow the [command and edit safeguards](.agents/skills/REQUIREMENTS.md#command-and-edit-safeguards). Before a destructive command, say exactly what it affects and wait for approval.
+- When the user limits which files or folders may change, stay inside that scope and ask before editing outside it.
 - Verify skill entry points and the installer after layout changes.
+- After adding, renaming or re-describing a skill, run `python scripts/build_skill_index.py`.
+
+## Owner rules
+
+These override any skill text that says otherwise.
+
+- Commit, push or merge only when the user asks.
+- Ask before deleting files, branches or worktrees. Name exactly what will go.
+- A skill that calls for subagents follows the [session budget](#before-delegating). Otherwise do the work in the main session.
+- One skill per job. Fold a useful method into the existing owner instead of adding a rival.
+- Pick skills yourself. The user should not have to name them. If the right one is not obvious, search the [skill index](docs/skill-index.md).
 
 ## Skill additions and changes
 

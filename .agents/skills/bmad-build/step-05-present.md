@@ -16,7 +16,7 @@ In `{plan_file}`, tick `- [x]` every completed execution task (keep existing `[x
 
 ### Commit and Complete
 
-If version control is available and the tree is dirty, create a local commit with a conventional message derived from the plan title.
+Commit only when the user explicitly asked for or approved a commit. Then create a local commit of this run's changes, with a conventional message derived from the plan title. Never include changes that were already uncommitted before this run. Otherwise leave the changes uncommitted and offer to commit.
 
 {{ workflow.open_plan }}
 

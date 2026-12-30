@@ -16,8 +16,11 @@ else:
 
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 FRONTMATTER = re.compile(r"\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\Z)", re.S)
-# Keep the imported skill's existing invocation name until it is deliberately migrated.
-LEGACY_NAMES = {"ship": "gstack-ship"}
+# A tool name with an optional (pattern), so spaces inside the pattern do not split it.
+TOOL = re.compile(r"[^\s,()]+(?:\([^)]*\))?")
+UNRESTRICTED = re.compile(r"Bash(?:\(\s*\*?\s*\))?")
+# Longer detail belongs in the skill's reference files.
+MAX_LINES = 200
 
 
 def validate(root, *, entries=None):
@@ -63,7 +66,7 @@ def validate(root, *, entries=None):
         if not isinstance(name, str) or not NAME.fullmatch(name):
             errors.append(f"{entry}: name must use lowercase kebab-case")
         else:
-            if name not in {skill.name, LEGACY_NAMES.get(skill.name)}:
+            if name != skill.name:
                 errors.append(f"{entry}: declared name {name!r} does not match folder {skill.name!r}")
             if name in seen:
                 errors.append(f"{entry}: duplicate skill name {name!r} (also in {seen[name]})")
@@ -71,6 +74,16 @@ def validate(root, *, entries=None):
         description = meta.get("description")
         if not isinstance(description, str) or not description.strip():
             errors.append(f"{entry}: expected a nonempty description string")
+        tools = meta.get("allowed-tools")
+        if isinstance(tools, str):
+            tools = [tools]
+        if isinstance(tools, list) and any(
+            UNRESTRICTED.fullmatch(tool) for item in tools for tool in TOOL.findall(str(item))
+        ):
+            errors.append(f"{entry}: allowed-tools must not pre-approve unrestricted Bash")
+        lines = len(content.splitlines())
+        if lines > MAX_LINES:
+            errors.append(f"{entry}: {lines} lines, limit {MAX_LINES}; move detail into references/")
         body = content[header.end():].strip()
         if not body:
             errors.append(f"{entry}: instructions after the front matter are empty")

@@ -1,17 +1,23 @@
 # Project setup
 
-Run the [installer](../sync-skills.ps1) to sync the library to the current user's `.agents/skills` directory. A custom `-Target` keeps the installation separate. The script copies skill folders, supporting scripts and [license notices](../.agents/skills/THIRD_PARTY_NOTICES.md). It refuses linked entries, skips excluded names and preserves unrelated files. Use an empty destination for an exact installation. Keep passwords, keys and personal data outside the source directory. File name filters cannot detect sensitive content inside ordinary documents.
+Run the [installer](../sync-skills.ps1) to sync the library to the current user's `.agents/skills` directory. A custom `-Target` keeps the installation separate. The script copies skill folders, supporting scripts and [license notices](../.agents/skills/THIRD_PARTY_NOTICES.md). It refuses symbolic links, reparse points and hard-linked files. It preserves unrelated files. It skips excluded names and, in a git checkout, ignored files, and prints what it skipped. Use an empty destination for an exact installation. Keep passwords, keys and personal data outside the source directory. File name filters cannot detect sensitive content inside ordinary documents.
+
+- The installer records each file it wrote in `.sync-manifest` in the target. A later run skips identical files and checks planned destinations again after confirmation. Avoid editing during sync. A failure during copying can leave a partial refresh.
+- If a target file differs from the library and is not an unchanged earlier install, the run lists it and copies nothing. `-Force` overwrites these files. An install made before the manifest existed may need `-Force` once, so check the list first.
+- Sync reports previously recorded files missing from the source and extra skill entries, including those from before the first manifest. It leaves them in place. Check for local work before retiring an old entry. An invalid or conflicting `.sync-manifest` stops the sync even with `-Force`.
+- `-Skill name1,name2` copies the requested skills, top-level files and shared licenses and notices. Other folders can contain attribution files without an installed skill entry. Skills link to sibling skills, so include the ones they link to.
+- `-WhatIf` creates nothing and lists the files that would be overwritten.
 
 ## Use the same skill library across clients
 
 Check which directories your agent searches. If it uses a different location, pass that directory to `-Target`. Preview with `-WhatIf` first. Open a fresh session, inspect the discovered skills, then try a narrow task and verify which entry the agent actually read.
 
-Some skills call separately installed tools, including BMad project tooling, gstack helpers and browser integrations. Review their setup, external requests and permissions before use. The sync script only copies files.
+Some skills call separately installed tools, including BMad project tooling and browser integrations. Review their setup, external requests and permissions before use. The sync script only copies files.
 
 ## Review and branch workflow
 
 1. Use [Review Judge](../.agents/skills/review-judge/SKILL.md) for code changes. Keep reviews read-only over the requested diff and validate findings against changed lines with [the evidence check](../.agents/skills/review-judge/references/evidence-check.md). See the [intent catalogue](skill-intents.md) for plan review, diagnosis, proof and other boundaries.
-2. Follow your project's branch naming conventions. Use [Caveman Commit](../.agents/skills/caveman-commit/SKILL.md) to draft a Conventional Commit message.
+2. Follow your project's branch naming conventions. Use [Caveman Commit](../.agents/skills/caveman-commit/SKILL.md) to split changes, write messages that satisfy the project's hooks and commit when asked.
 
 ## Parallel agent worktrees
 
@@ -36,11 +42,11 @@ Default to the main session alone. Keep straightforward or dependent work there.
 
 ## Skill checks in pull requests
 
-Keep reusable instructions in `.agents/skills/<name>/SKILL.md`. Use lowercase kebab-case for the folder and `name`, a nonempty YAML `description` that explains when to use the skill, and a nonempty instruction body. Keep templates and examples under other filenames because hosts can discover nested entries. The `ship` folder keeps its existing `gstack-ship` invocation name for compatibility. Put scope and restrictions near the start of a skill. Keep project-specific restrictions in that project's `AGENTS.md`.
+Keep reusable instructions in `.agents/skills/<name>/SKILL.md`. Use lowercase kebab-case for the folder and `name`, a nonempty YAML `description` that explains when to use the skill, and a nonempty instruction body of 200 lines or fewer in total. Keep templates and examples under other filenames because hosts can discover nested entries. Put scope and restrictions near the start of a skill. Keep project-specific restrictions in that project's `AGENTS.md`.
 
 The **Skill checks** workflow validates every skill entry with `scripts/check_skills.py`, runs the `scripts/test_*.py` unit tests (for the skill validator, catalogue and review evidence checker), and previews (`-WhatIf`) and smoke-tests the PowerShell installer in a temporary directory. The smoke test verifies installed folder counts and `SKILL.md` hashes, confirms `review-judge/scripts/check_review_evidence.py` syncs with a matching hash and runs `--help`, and checks that re-running `sync-skills.ps1` preserves unrelated local files. The workflow also runs the installed documentation audit. It does not judge writing quality. A restriction written in a skill guides the agent; it does not make a file read-only. Enforce hard no-edit rules with filesystem permissions or a separate changed-path check for an explicitly defined scope.
 
-To run the format check locally, use Python 3.10 or newer with `PyYAML==6.0.3` installed, then run `python scripts/check_skills.py` from the repository root.
+To run the format check locally, use Python 3.11 or newer with `PyYAML==6.0.3` installed, then run `python scripts/check_skills.py` from the repository root.
 
 ### Screening changes
 

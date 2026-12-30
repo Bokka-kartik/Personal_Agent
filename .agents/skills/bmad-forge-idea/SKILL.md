@@ -7,7 +7,7 @@ description: Use only for an explicit BMad Forge Idea session or BMad multi-pers
 
 ## Overview
 
-For a general startup viability question without a BMad request, use `office-hours` and stop before BMad setup.
+For a general startup viability question without a BMad request, use `brainstorming` and stop before BMad setup.
 
 Take a half-formed idea and pressure-test it in conversation, while changing your mind is still cheap, until it becomes something the user can act on with conviction or reject. The main risk is what the user has not examined yet: unchecked assumptions and unresolved decisions usually become more expensive problems later.
 

@@ -18,7 +18,7 @@ Includes the module manifests. The project names identify the upstream work. Thi
 
 [affaan-m/ECC at `8dd2c326a81e`](https://github.com/affaan-m/ECC/tree/8dd2c326a81e62179c5afeb4b39ae60275b98cd8) · MIT
 
-Skill folders include `agent-introspection-debugging`, `agent-sort`, `api-design`, `article-writing`, `backend-patterns`, `benchmark-methodology`, `brand-discovery`, `brand-voice`, `bun-runtime`, `change-impact`, `coding-standards`, `competitive-platform-analysis`, `competitive-report-structure`, `content-engine`, `context-and-decisions`, `crosspost`, `deep-research`, `dmux-workflows`, `docs-governance`, `documentation-lookup`, `ecc-contribution-review`, `ecc-conventions`, `eval-harness`, `exa-search`, `fal-ai-media`, `frontend-patterns`, `frontend-slides`, `investor-materials`, `investor-outreach`, `market-research`, `mcp-dependency-review`, `mcp-server-patterns`, `mle-workflow`, `module-governance`, `module-regression`, `nextjs-turbopack`, `plan-canvas`, `product-capability`, `security-review`, `skill-host-compat`, `strategic-compact`, `test-collaboration`, `ui-canvas`, `unified-memory`, `video-editing`, `x-api`.
+Skill folders include `agent-introspection-debugging`, `agent-sort`, `article-writing`, `backend-patterns`, `brand-discovery`, `brand-voice`, `bun-runtime`, `change-impact`, `coding-standards`, `content-engine`, `context-and-decisions`, `crosspost`, `deep-research`, `dmux-workflows`, `docs-governance`, `documentation-lookup`, `ecc-contribution-review`, `eval-harness`, `fal-ai-media`, `frontend-patterns`, `frontend-slides`, `investor-materials`, `investor-outreach`, `market-research`, `mcp-dependency-review`, `mcp-server-patterns`, `mle-workflow`, `module-governance`, `module-regression`, `nextjs-turbopack`, `plan-canvas`, `product-capability`, `security-review`, `skill-host-compat`, `strategic-compact`, `test-collaboration`, `ui-canvas`, `unified-memory`, `video-editing`, `x-api`.
 
 Also covers the Playwright reference in `add-test`, the test runner reference in `test-driven-development` and the checklist in `verify-and-stop`.
 
@@ -46,11 +46,11 @@ Includes local rewrites, workflow consolidation, routing and supporting scripts.
 
 [garrytan/gstack at `9380a2d0dd29`](https://github.com/garrytan/gstack/tree/9380a2d0dd29cc24e96f8164be5e88f1a4bd7202) · MIT with upstream notices
 
-Skill folders include `autoplan`, `careful`, `freeze`, `office-hours`, `plan-ceo-review`, `plan-eng-review`, `qa`, `review-judge`, `ship`, `unfreeze`.
+Skill folders include `plan-eng-review`, `review-judge`.
 
-Includes the review support files under `review-judge/references/gstack` and the engineering review references. The Apple release section preserves the MIT credit for portions copyright (c) 2026 Sina Matian, [time-attack/gstack](https://github.com/time-attack/gstack/blob/0aca1f77dec3766c1627e219653ab181d380b542/LICENSE). The MIT terms are included below.
+Includes the [command and edit safeguards](REQUIREMENTS.md#command-and-edit-safeguards) adapted from the retired guard workflows, the review support files under `review-judge/references/gstack`, the engineering review references and [the versioned release method](finishing-a-development-branch/references/release.md), rewritten from the former `ship` skill. The strategy and multi-lens plan review references are rewritten from the former `plan-ceo-review` and `autoplan` skills. The viability interview is rewritten from the former `office-hours` skill, and exploratory testing from the former `qa` skill.
 
-[LICENSE](ship/upstream/LICENSE) · [NOTICE.md](ship/upstream/NOTICE.md) · [licenses/Apache-2.0.txt](ship/upstream/licenses/Apache-2.0.txt) · [licenses/MIT-elaya.txt](ship/upstream/licenses/MIT-elaya.txt) · [licenses/MIT-hallmark.txt](ship/upstream/licenses/MIT-hallmark.txt) · [licenses/MIT-ibelick.txt](ship/upstream/licenses/MIT-ibelick.txt) · [licenses/MIT-pstack.txt](ship/upstream/licenses/MIT-pstack.txt) · [licenses/MIT-skill-diet.txt](ship/upstream/licenses/MIT-skill-diet.txt) · [licenses/MIT-tstack.txt](ship/upstream/licenses/MIT-tstack.txt)
+[LICENSE](GSTACK-LICENSE.txt) · [NOTICE.md](review-judge/references/gstack/upstream/NOTICE.md) · [licenses/Apache-2.0.txt](review-judge/references/gstack/upstream/licenses/Apache-2.0.txt) · [licenses/MIT-elaya.txt](review-judge/references/gstack/upstream/licenses/MIT-elaya.txt) · [licenses/MIT-hallmark.txt](review-judge/references/gstack/upstream/licenses/MIT-hallmark.txt) · [licenses/MIT-ibelick.txt](review-judge/references/gstack/upstream/licenses/MIT-ibelick.txt) · [licenses/MIT-pstack.txt](review-judge/references/gstack/upstream/licenses/MIT-pstack.txt) · [licenses/MIT-skill-diet.txt](review-judge/references/gstack/upstream/licenses/MIT-skill-diet.txt) · [licenses/MIT-tstack.txt](review-judge/references/gstack/upstream/licenses/MIT-tstack.txt)
 
 ## Ponytail
 
@@ -76,6 +76,7 @@ Files marked as modified in this distribution
 
 - [caveman-commit/README.md](caveman-commit/README.md)
 - [caveman-commit/SKILL.md](caveman-commit/SKILL.md)
+- [caveman-commit/references/splitting-and-hooks.md](caveman-commit/references/splitting-and-hooks.md) (local addition)
 - [caveman-explore/SKILL.md](caveman-explore/SKILL.md)
 - [caveman-explore/tests/skill-file.test.mjs](caveman-explore/tests/skill-file.test.mjs)
 - [caveman-learn/CLAUDE.md](caveman-learn/CLAUDE.md)
@@ -96,6 +97,7 @@ The version marker identifies the skill package.
 Files marked as modified in this distribution
 
 - [graphify/SKILL.md](graphify/SKILL.md)
+- [Build](graphify/references/build.md), [extraction](graphify/references/extraction.md), [merge](graphify/references/merge.md), [pipeline setup](graphify/references/pipeline-setup.md) and [report](graphify/references/report.md) split from the entry and adapted here.
 
 ## Headroom
 
@@ -168,3 +170,7 @@ Skill folders include `find-skills`.
 Includes the adapted discovery guide. The CLI is a separate dependency.
 
 [LICENSE](find-skills/LICENSE)
+
+## elephant-goldfish-model
+
+The [fresh-reader review](plan-eng-review/references/fresh-reader-review.md) restates, in new wording, a review method from [google/elephant-goldfish-model](https://github.com/google/elephant-goldfish-model), licensed Apache-2.0. No files were copied.

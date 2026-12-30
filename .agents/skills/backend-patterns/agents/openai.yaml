@@ -1,6 +1,6 @@
 interface:
   display_name: "Backend Patterns"
-  short_description: "Database and server-side implementation patterns"
+  short_description: "API contracts, database and server patterns"
   brand_color: "#F59E0B"
   default_prompt: "Use $backend-patterns to apply backend architecture and database patterns."
 policy:
