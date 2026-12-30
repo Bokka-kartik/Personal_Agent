@@ -142,7 +142,9 @@ is the completion check. Copy the whole directory, never single files.
 
 ## Coordinator contract (inherited by every lane)
 
-Merge conditions. A lane's PR merges only when: the required gate lanes are green on the stamped tree or the tree receipt says `gate-reuse: eligible`; `gstack-lane-check` reports `clear` for its planned files against every other open lane; the PR body carries the `gstack-ship-receipt` block in its Agent notes section; and the coordinator, not the lane, says merge. A lane never merges, rebases another lane, or force-pushes.
+Lanes count against the delegation budget (at most one extra session unless the user approves more). Commits and pushes by any lane need the user's explicit authorization for the run.
+
+Merge conditions. A lane's PR merges only when: the required gate lanes are green on the stamped tree or the tree receipt says `gate-reuse: eligible`; `gstack-lane-check` reports `clear` for its planned files against every other open lane; the PR body carries the `gstack-ship-receipt` block in its Agent notes section; and the user has explicitly approved that merge; the coordinator, not the lane, then says merge. A lane never merges, rebases another lane, or force-pushes.
 
 Behavior-change notices. Every user-visible behavior change outside the plan's own items is listed in the PR body under `## Behavior changes` with the file, the old behavior and the new one, before the review starts. An omitted change found in review is a CRITICAL finding, whatever its size.
 

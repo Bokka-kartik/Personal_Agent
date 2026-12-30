@@ -7,7 +7,6 @@ allowed-tools:
   - Read
   - Grep
   - Glob
-  - Bash
   - AskUserQuestion
   - WebSearch
   - Bash(~/.claude/skills/gstack/bin/gstack-skill-load:*)
@@ -138,6 +137,8 @@ branch name wherever the instructions say "the base branch" or `<default>`.
 ---
 
 # Mega Plan Review Mode
+
+**Delegation budget:** every reviewer or second-opinion launch in this skill and its sections is bounded: work in the main session by default; use at most one extra session across the whole task (earlier ones count) unless the user explicitly approves more. Ask before going over it; otherwise do that pass inline, or report it unavailable, and never call it independent.
 
 ## Philosophy
 Make this plan extraordinary. Match posture:

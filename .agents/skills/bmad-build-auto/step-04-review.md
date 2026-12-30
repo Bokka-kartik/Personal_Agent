@@ -11,6 +11,7 @@
 
 - No human interaction: do not ask questions or wait for approval in this step.
 - All review subagents must run at the same model capability as the current session.
+- Delegation budget (overrides every launch instruction below): work in the main session by default; use at most one extra session across the whole task (earlier ones count) unless the user explicitly approves more. An implementation subagent counts. Give any session still available to the lens that most needs independence; run the other lenses inline, one at a time, reading their instruction files yourself.
 
 ## INSTRUCTIONS
 
@@ -103,6 +104,8 @@ Write `lenses_ran` — the ids launched, in launch order — to `{plan_file}` fr
    ```
    One row per finding from every lens, in the order the lenses reported them; `<total>` must equal the number of findings the lenses reported — a finding missing from the log is a triage failure. Members of a grouped entry keep their own rows and share the route.
 5. Process entries in cascading order. If intent_gap exists, lower entries are moot; follow the intent_gap branch below. If bad_plan exists, lower entries are moot since code will be re-derived. If neither exists, process patch and defer normally. Before each bad_plan loopback, read `{plan_file}` frontmatter `review_loop_iteration` (missing means `0`), increment it by 1, and write it back. If it exceeds 5, append the triage-log entry for this pass, then HALT with status `blocked` and blocking condition `review repair loop exceeded 5 iterations (non-convergence)`.
+   Every revert below undoes only this run's own edits; never discard changes that existed before it.
+
    - **intent_gap** — Root cause is inside `<intent-contract>`. Save the attempted change as a patch file beside `{plan_file}`, named after it with `.patch` for `.md`, and reference it from the triage-log entry, then revert code changes. Append the triage-log entry for this pass, then HALT with status `blocked`, blocking condition `intent gap`, and include the unresolved questions and the saved patch path.
    - **bad_plan** — Root cause is outside `<intent-contract>`. Do not modify content inside `<intent-contract>`. Before reverting code: extract KEEP instructions for positive preservation (what worked well and must survive re-derivation). Revert code changes. Read the `## Plan Change Log` in `{plan_file}` and strictly respect all logged constraints when amending the sections outside `<intent-contract>` that contain the root cause. Append a new change-log entry recording: the triggering finding, what was amended, the known-bad state avoided, and the KEEP instructions. Append the triage-log entry for this pass, recording in each bad_plan row the amendment it triggered. Read fully and follow `{{ rendered("step-03-implement.md") }}` to re-derive the code, then this step will run again.
    - **patch** — Auto-fix. These are the only findings that survive loopbacks.
@@ -173,9 +176,11 @@ Set `{plan_file}` frontmatter `status` to the final status, then verify on disk 
 
 If version control is unavailable, proceed to HALT.
 
-If version control is available:
+Commit only when the invocation or the user explicitly instructed this run to commit; that instruction is the approval. Without it, leave the changes uncommitted, list them under `## Auto Run Result`, and HALT with the final status.
 
-1. Commit any reviewed-diff files that remain uncommitted, including `{plan_file}` when it is tracked in that working copy. Keep commits already created during this run. Verify every reviewed-diff file appears in the change set after `{baseline_revision}` and none remains uncommitted. Do not push.
-2. Verify the version-controlled working copy is clean. Otherwise HALT with status `blocked` and blocking condition `finalization left repository dirty`.
+With that instruction and version control available:
+
+1. Commit any reviewed-diff files that remain uncommitted, including `{plan_file}` when it is tracked in that working copy. Keep commits already created during this run. Never include changes that were already uncommitted before this run. Verify every reviewed-diff file appears in the change set after `{baseline_revision}` and none remains uncommitted. Do not push.
+2. Verify this run left nothing of its own uncommitted. Otherwise HALT with status `blocked` and blocking condition `finalization left repository dirty`.
 
 HALT with the final status.

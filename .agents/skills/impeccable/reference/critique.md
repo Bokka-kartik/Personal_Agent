@@ -6,7 +6,7 @@ Resolve one stable target, run two independent assessments, synthesize a design 
 ### Hard Invariants
 
 - Assessment A (design review) and Assessment B (detector/browser evidence) are both required, except on a native platform (see Assessment Orchestration).
-- Assessment A and B MUST run as two isolated sub-agents whenever a sub-agent/Task tool is exposed. Running them inline in this context is "possible" but is NOT permitted; it is a degraded run. Inline is allowed ONLY when no sub-agent tool exists (or the user declined, on harnesses that ask). Native platforms run A alone (see Assessment Orchestration).
+- Assessment A and B stay isolated within the delegation budget: work in the main session by default; use at most one extra session across the whole task (earlier ones count) unless the user explicitly approves more. Use that one session for Assessment A and run Assessment B in this session after A returns. With no session left, running both inline is a degraded run.
 - If you degrade for any reason, the report's first line MUST be a banner: `⚠️ DEGRADED: single-context (<reason>)`. A silent degraded critique is a failed critique.
 - Assessment A must finish before detector findings enter the parent synthesis context. Detector output is deterministic, but it still anchors judgment.
 - A skipped detector is a failed critique run unless `impeccable detect` is missing or crashes after a real attempt, or the platform is native (see Assessment Orchestration).
@@ -33,12 +33,12 @@ Resolve one stable target, run two independent assessments, synthesize a design 
 
 **Native platforms** (`ios` / `android` / `adaptive`): Assessment B does not apply, because `impeccable detect` and the browser overlay read only web markup. Run Assessment A alone in this context and skip both sub-agent gates below, the Codex permission question included: with no B there is nothing to isolate A from, so this is the complete native method and carries no degraded banner. Do not run `impeccable detect` on native source; its empty result reads as clean.
 
-Delegate Assessment A and Assessment B to separate sub-agents. They must not see each other's output. Do not show findings to the user until synthesis.
+Keep Assessment A and Assessment B isolated: by default, delegate A to one sub-agent and run B here after A returns. Launch a second sub-agent only with the user's approval. Do not show findings to the user until synthesis.
 
 Sub-agent gate (all harnesses):
-- Unless a harness-specific gate below overrides this, spawn A and B as two isolated, parallel sub-agents whenever a sub-agent/Task tool is exposed. This is the default and is mandatory; do not run them inline because it is faster.
-- Desktop apps (see **Desktop apps** under Assessment B) are the one exception to parallel: both sub-agents would drive the app's single window at once. Seed the window, spawn A, wait until it has finished and put the window back, then spawn B. They are still two isolated sub-agents, so this is not the degraded path.
-- "Unavailable" means exactly one thing: no sub-agent/Task tool is exposed in this session (or, on harnesses that ask, the user declined). It does not mean inconvenient.
+- Unless a harness-specific gate below overrides this, spawn one sub-agent for A whenever the budget and a sub-agent/Task tool allow. Spawn a second, parallel one for B only when the user approved it. This budget overrides any gate that asks for two.
+- Desktop apps (see **Desktop apps** under Assessment B) never run in parallel: the assessments share the app's single window. Seed the window, run A, wait until it has finished and put the window back, then run B.
+- "Unavailable" means one of: no sub-agent/Task tool is exposed, the delegation budget is used up and the user did not approve more, or (on harnesses that ask) the user declined. It does not mean inconvenient.
 - If and only if sub-agents are unavailable, fall back sequentially: read [critique-rubric.md](critique-rubric.md) now, finish and record Assessment A, then run Assessment B, then synthesize, and emit the degraded banner.
 - Whichever path you take, declare it in the report header (see Report header provenance). Skipping sub-agents without the banner is the most common failure of this command.
 

@@ -42,6 +42,14 @@ class SkillChecksTest(unittest.TestCase):
         self.assertTrue(any("cannot read front matter" in error for error in errors), errors)
         self.assertTrue(any("duplicate skill name" in error for error in errors), errors)
 
+    def test_unrestricted_bash_preapproval_is_rejected(self):
+        self.skill("listed", "name: listed\ndescription: Example.\nallowed-tools:\n  - Read\n  - Bash")
+        self.skill("starred", "name: starred\ndescription: Example.\nallowed-tools: Read, Bash(*)")
+        self.skill("narrow", "name: narrow\ndescription: Example.\nallowed-tools: Read, Bash(git log *)")
+        errors = validate(self.root)[1]
+        self.assertEqual(len(errors), 2, errors)
+        self.assertTrue(all("unrestricted Bash" in error for error in errors), errors)
+
     def test_no_skills_fails(self):
         self.assertIn("no skills found", validate(self.root)[1][0])
 
@@ -58,7 +66,10 @@ class SkillChecksTest(unittest.TestCase):
         real = self.skill("real-skill", "name: real-skill\ndescription: Example.")
         link = self.root / "linked-skill" / "SKILL.md"
         link.parent.mkdir()
-        link.symlink_to(real)
+        try:
+            link.symlink_to(real)
+        except OSError as error:
+            self.skipTest(f"Symlinks unavailable: {error}")
         self.assertIn("regular SKILL.md", validate(self.root)[1][0])
 
 

@@ -119,16 +119,16 @@ Sub-questions investigated: [list]
 
 ## Parallel Research with Subagents
 
-For broad topics, use Claude Code's Task tool to parallelize:
+For broad topics, research may be split. Delegation budget: work in the main session by default; use at most one extra session across the whole task (earlier ones count) unless the user explicitly approves more. By default, work through the three groups below yourself; the one extra session may take one of them.
 
 ```
-Launch 3 research agents in parallel:
-1. Agent 1: Research sub-questions 1-2
-2. Agent 2: Research sub-questions 3-4
-3. Agent 3: Research sub-question 5 + cross-cutting themes
+Split the research into 3 groups:
+1. Group 1: Research sub-questions 1-2
+2. Group 2: Research sub-questions 3-4
+3. Group 3: Research sub-question 5 + cross-cutting themes
 ```
 
-Each agent searches, reads sources, and returns findings. The main session synthesizes into the final report.
+For each group, search, read sources and collect findings. The main session synthesizes into the final report.
 
 ## Quality Rules
 

@@ -116,7 +116,9 @@ If tests fail on the merged result: stop, leave the worktree and branch in
 place, and investigate — nothing has been pushed, so the merge is local
 and recoverable.
 
-Once the merged result is green: clean up the worktree (Step 6), then
+Once the merged result is green, ask the user to approve removing the
+worktree and deleting the branch, naming both. Choosing to merge is not that
+approval. Without it, keep both. With it, clean up the worktree (Step 6), then
 delete the branch:
 
 ```bash
@@ -173,6 +175,9 @@ git branch -D <feature-branch>
 
 ## Step 6: Cleanup Workspace
 
+**Remove a worktree only with the user's explicit approval** (the typed
+`discard` confirmation counts).
+
 **Runs for Option 1 and confirmed discards.** Options 2 and 3 always
 preserve the worktree. Both callers have already changed directory to the
 main repo root — worktree removal must run from outside the worktree —
@@ -186,7 +191,6 @@ created this worktree — we own cleanup:
 
 ```bash
 git worktree remove "$WORKTREE_PATH"
-git worktree prune  # Self-healing: clean up any stale registrations
 ```
 
 **If removal is refused** (`contains modified or untracked files`): the

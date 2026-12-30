@@ -4,10 +4,7 @@ preamble-tier: 4
 version: 2.0.0
 description: "Use when you test the site, API or CLI and fix bugs. Use for: qa test this, find bugs on site, test the site. (gstack)"
 allowed-tools:
-  - Bash
   - Read
-  - Write
-  - Edit
   - Glob
   - Grep
   - AskUserQuestion
@@ -170,8 +167,8 @@ git status --porcelain
 ```
 
 If dirty, **STOP** and use AskUserQuestion. Explain that a clean tree keeps QA fixes atomic:
-- A) Commit all current changes with a descriptive message before QA (recommended).
-- B) Stash changes, run QA, then pop the stash.
+- A) Commit the listed changes with a descriptive message before QA (only if the user picks this).
+- B) Stash changes, run QA, then pop the stash (recommended).
 - C) Abort for manual cleanup.
 
 Execute only the user's choice before continuing setup.
@@ -369,12 +366,14 @@ For browser defects only:
 
 ### 8d. Commit verified work
 
+Commit only when the user explicitly asked for or approved commits for this run; otherwise leave the verified changes uncommitted and list them. Never include changes that predate this run.
+
 ```bash
 git add <only-verified-source-and-regression-files>
 git commit -m "fix(qa): ISSUE-NNN — short description"
 ```
 
-Commit each verified fix with its regression, never unrelated fixes. Leave unresolved
+When approved, commit each verified fix with its regression, never unrelated fixes. Leave unresolved
 repairs and valid red regressions/evidence uncommitted; tell the user what remains.
 
 ### 8e. Classify

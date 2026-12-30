@@ -6,7 +6,7 @@
 
 **CRITICAL:** If a step directs you to another snapshot file, read it fully and follow it. No exceptions.
 
-Subagents, when the capability is available, are an important part of this workflow. Use them as directed by the workflow steps.
+Subagents are optional and bounded: work in the main session by default; use at most one extra session across the whole task (earlier ones count) unless the user explicitly approves more. Where a step calls for more, do that work inline.
 If you need an explicit user instruction to run them, ask once now for the whole workflow run.
 
 ## READY FOR DEVELOPMENT STANDARD

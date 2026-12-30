@@ -104,6 +104,8 @@ reads, not when it saves its result. Include non-ignored untracked source in eac
 reviewer's context or read instructions (`git ls-files --others --exclude-standard`).
 Those files are part of the recorded content too.
 
+**Delegation budget (overrides the launch instructions here):** work in the main session by default; use at most one extra session across the whole task (earlier ones count) unless the user explicitly approves more. Do the rest of the work inline, one item at a time. Label inline work as such; never report it as an independent review.
+
 Dispatch via the Agent tool with `run_in_background: false` when available (background is the default since Claude Code v2.1.198); findings must arrive before review concludes. A launch receipt means it went background: await its completion notice. Fresh context avoids checklist bias, but this is the same harness, not an independent model unless runtime identity proves otherwise.
 
 Subagent prompt:

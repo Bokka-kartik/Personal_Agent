@@ -6,6 +6,8 @@ Load this reference when `progress.py` emits `next_phase: "finalize"`, or when U
 
 Scale Reconciliation, Review, and Polish to the run's scope and stakes (unless the user requests deeper review):
 
+**Delegation budget (overrides the launch instructions here):** work in the main session by default; use at most one extra session across the whole task (earlier ones count) unless the user explicitly approves more. Do the rest of the work inline, one item at a time. Label inline work as such; never report it as an independent review.
+
 - **Quick** (`fast` mode, single-flow or exploratory runs, lowest stakes): skip reconciliation and `skill:` subagents; verify `done when`, basic readability, and any `file:` or plain-text `{workflow.doc_standards}` directly in one inline pass.
 - **Standard** (standalone deliverables, single-unit specs, normal internal or product work): skip per-source reconciliation subagents unless multiple complex sources conflict; run **one combined review-and-polish pass** covering the rubric, fresh-reader check, `{workflow.finalize_reviewers}`, any `file:` or plain-text `{workflow.doc_standards}`, and succinctness/structure clarity. Skip separate back-to-back default `skill:bmad-review` subagents; run extra custom `skill:` standards only if configured.
 - **Thorough** (multi-part or high-blast-radius contracts, regulated or contracted stakes, or explicit request): run per-source reconciliation subagents, parallel Review subagents below, and `{workflow.doc_standards}` in order.

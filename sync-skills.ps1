@@ -1,32 +1,70 @@
 [CmdletBinding(SupportsShouldProcess)]
 param(
-    [string]$Target = (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.agents\skills')
+    [string]$Target = (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.agents\skills'),
+    [string[]]$Skill,
+    [switch]$Force
 )
 
 $ErrorActionPreference = 'Stop'
 
-$source = Join-Path $PSScriptRoot '.agents\skills'
+$source = Join-Path (Join-Path $PSScriptRoot '.agents') 'skills'
 $Target = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Target)
-$excluded = '^(\.env($|\.)|\.git$|\.ssh$|\.aws$|(?:private|personal|private-notes)$|(?:photos?|videos?|media)$|(?:credentials?|secrets?|passwords?|tokens?|private[-_ ]?keys?)(?:[._-]|$))|\.(?:pem|key|p12|pfx|png|jpe?g|gif|webp|bmp|tiff?|mp4|mov|avi|mkv|webm|wav|mp3)$'
+$excluded = '^(\.env($|\.)|\.git$|\.ssh$|\.aws$|\.npmrc$|\.netrc$|__pycache__$|id_(?:rsa|ed25519)($|\.)|client_secret|service-account.*\.json$|(?:private|personal|private-notes)$|(?:photos?|videos?|media)$|(?:credentials?|secrets?|passwords?|tokens?|private[-_ ]?keys?)(?:[._-]|$))|\.(?:pyc|pem|key|p12|pfx|png|jpe?g|gif|webp|bmp|tiff?|mp4|mov|avi|mkv|webm|wav|mp3)$'
+$manifestName = '.sync-manifest'
+$paths = if ([IO.Path]::DirectorySeparatorChar -eq '\') { [StringComparer]::OrdinalIgnoreCase } else { [StringComparer]::Ordinal }
+$skipped = New-Object System.Collections.Generic.List[string]
 
-function Get-CopyPlan([string]$From, [string]$To) {
+# In a git checkout, only tracked or non-ignored files may be copied.
+function Get-GitFiles {
+    if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot '.git'))) { return }
+    $encoding = [Console]::OutputEncoding
+    try {
+        [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
+        $output = & git -C $PSScriptRoot ls-files -z --cached --others --exclude-standard -- .agents/skills
+        if ($LASTEXITCODE -ne 0) { throw 'git could not list the source files.' }
+    } finally {
+        [Console]::OutputEncoding = $encoding
+    }
+    $files = New-Object 'System.Collections.Generic.HashSet[string]' $paths
+    foreach ($path in (($output -join "`n") -split "`0")) {
+        if ($path) { [void]$files.Add($path.Substring('.agents/skills/'.Length)) }
+    }
+    , $files
+}
+
+# Lists source files as forward-slash paths relative to the skills directory.
+function Get-SourceFiles([string]$From, [string]$Prefix) {
     foreach ($item in Get-ChildItem -LiteralPath $From -Force) {
-        if ($item.Name -match $excluded) { continue }
-        $destination = Join-Path $To $item.Name
-        $existing = Get-Item -LiteralPath $destination -Force -ErrorAction SilentlyContinue
-        if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
-            ($existing -and ($existing.Attributes -band [IO.FileAttributes]::ReparsePoint))) {
-            throw "Refusing to sync a linked entry: $($item.Name)"
-        }
-        if ($existing -and $existing.PSIsContainer -ne $item.PSIsContainer) {
-            throw "File/directory conflict at $destination"
+        $relative = "$Prefix$($item.Name)"
+        if ($item.Name -match $excluded) { $skipped.Add($relative); continue }
+        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+            throw "Refusing to sync a linked entry: $relative"
         }
         if ($item.PSIsContainer) {
-            Get-CopyPlan $item.FullName $destination
+            Get-SourceFiles $item.FullName "$relative/"
+        } elseif ($null -ne $gitFiles -and -not $gitFiles.Contains($relative)) {
+            $skipped.Add($relative)
         } else {
-            @{ Source = $item.FullName; Destination = $destination }
+            $relative
         }
     }
+}
+
+function Get-Destination([string]$Relative) {
+    $path = $Target
+    $parts = $Relative.Split('/')
+    for ($i = 0; $i -lt $parts.Count; $i++) {
+        $path = Join-Path $path $parts[$i]
+        $item = Get-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
+        if (-not $item) { continue }
+        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+            throw "Refusing to sync a linked entry: $Relative"
+        }
+        if ($item.PSIsContainer -ne ($i -lt $parts.Count - 1)) {
+            throw "File/directory conflict at $path"
+        }
+    }
+    $path
 }
 
 function Assert-OrdinaryDirectory([string]$Path) {
@@ -38,17 +76,93 @@ function Assert-OrdinaryDirectory([string]$Path) {
     }
 }
 
-if ($Target -eq $source -or $Target.StartsWith("$source\", [StringComparison]::OrdinalIgnoreCase)) {
+function Get-Sha256([string]$Path) {
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try { [BitConverter]::ToString($sha.ComputeHash([IO.File]::ReadAllBytes($Path))) -replace '-' }
+    finally { $sha.Dispose() }
+}
+
+if ($Target -eq $source -or
+    $Target.StartsWith("$source$([IO.Path]::DirectorySeparatorChar)", [StringComparison]::OrdinalIgnoreCase)) {
     throw 'Choose a target outside the source skills directory.'
 }
 
 Assert-OrdinaryDirectory $source
 Assert-OrdinaryDirectory $Target
-$plan = @(Get-CopyPlan $source $Target)
+
+$gitFiles = Get-GitFiles
+$sourceFiles = @(Get-SourceFiles $source '')
+$selected = $sourceFiles
+
+if ($PSBoundParameters.ContainsKey('Skill')) {
+    # "powershell -File" passes a,b as one string, so split on commas too.
+    $names = @($Skill -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    $known = @($sourceFiles | Where-Object { $_.Contains('/') } | ForEach-Object { $_.Split('/')[0] } | Select-Object -Unique)
+    $unknown = @($names | Where-Object { $known -notcontains $_ })
+    if (-not $names -or $unknown) { throw "Unknown skill: $($unknown -join ', ')" }
+    # Top-level files (licenses, notices, requirements) are always installed.
+    $selected = @($sourceFiles | Where-Object { -not $_.Contains('/') -or $names -contains $_.Split('/')[0] })
+}
+
+# The manifest records what earlier runs wrote, one "<sha256> <path>" per line.
+$manifestPath = Get-Destination $manifestName
+$manifest = New-Object 'System.Collections.Generic.Dictionary[string,string]' $paths
+if (Test-Path -LiteralPath $manifestPath) {
+    foreach ($line in [IO.File]::ReadAllLines($manifestPath)) {
+        if ($line -match '^([0-9A-F]{64}) (.+)$') { $manifest[$Matches[2]] = $Matches[1] }
+    }
+}
+
+$plan = @()
+$updates = @()
+$changed = @()
+foreach ($relative in $selected) {
+    $file = @{
+        Relative = $relative
+        Source = Join-Path $source $relative
+        Destination = Get-Destination $relative
+    }
+    $file.Hash = Get-Sha256 $file.Source
+    $plan += $file
+    if (-not (Test-Path -LiteralPath $file.Destination)) { continue }
+    $current = Get-Sha256 $file.Destination
+    if ($current -eq $file.Hash) { continue }
+    if ($manifest.ContainsKey($relative) -and $manifest[$relative] -eq $current) {
+        $updates += $relative
+    } else {
+        $changed += $relative
+    }
+}
+
+$inSource = New-Object 'System.Collections.Generic.HashSet[string]' $paths
+foreach ($relative in $sourceFiles) { [void]$inSource.Add($relative) }
+
+foreach ($path in $skipped) { Write-Output "Skipped: $path" }
+foreach ($path in $manifest.Keys) {
+    if (-not $inSource.Contains($path) -and (Test-Path -LiteralPath (Join-Path $Target $path))) {
+        Write-Output "No longer in the source (not deleted): $path"
+    }
+}
+if ($WhatIfPreference) {
+    foreach ($path in $updates) { Write-Output "Would update: $path" }
+}
+$verb = if ($WhatIfPreference) { 'Would overwrite local changes (needs -Force)' }
+    elseif ($Force) { 'Overwriting' } else { 'Changed at the target' }
+foreach ($path in $changed) { Write-Output "${verb}: $path" }
+if ($changed -and -not $Force -and -not $WhatIfPreference) {
+    throw "Nothing was copied. $($changed.Count) target files would lose changes. Save them, or use -Force to overwrite."
+}
+
 if ($PSCmdlet.ShouldProcess($Target, "Sync $($plan.Count) skill files")) {
     foreach ($file in $plan) {
         [void][IO.Directory]::CreateDirectory((Split-Path -Parent $file.Destination))
         Copy-Item -LiteralPath $file.Source -Destination $file.Destination -Force
+        $manifest[$file.Relative] = $file.Hash
     }
+    [void][IO.Directory]::CreateDirectory($Target)
+    $lines = [string[]]@($manifest.Keys | Sort-Object |
+        Where-Object { Test-Path -LiteralPath (Join-Path $Target $_) } |
+        ForEach-Object { "$($manifest[$_]) $_" })
+    [IO.File]::WriteAllLines($manifestPath, $lines)
     Write-Output "Synced $($plan.Count) skill files to $Target"
 }

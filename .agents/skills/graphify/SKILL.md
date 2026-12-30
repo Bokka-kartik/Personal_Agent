@@ -217,7 +217,7 @@ Path('graphify-out/.graphify_semantic.json').write_text(json.dumps({'nodes':[],'
 "
 ```
 
-**MANDATORY: You MUST use the Agent tool here. Reading files yourself one-by-one is forbidden - it is 5-10x slower. If you do not use the Agent tool you are doing this wrong.**
+**Delegation budget (overrides every subagent instruction in this skill and its references):** work in the main session by default; use at most one extra session across the whole task (earlier ones count) unless the user explicitly approves more. By default, extract the chunks yourself, one at a time, using the same extraction prompt and writing each chunk file. The one extra session may take some of the chunks.
 
 Before dispatching subagents, print a timing estimate:
 - Load `total_words` and file counts from `graphify-out/.graphify_detect.json`

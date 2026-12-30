@@ -22,7 +22,9 @@ class CatalogueTests(unittest.TestCase):
         bash = shutil.which("bash")
         if sys.platform == "win32":
             # The system bash launcher may target WSL instead of Git Bash.
-            bash = Path(shutil.which("git")).parents[1] / "bin" / "bash.exe"
+            git = Path(shutil.which("git"))
+            bash = next((root / "bin" / "bash.exe" for root in git.parents
+                         if (root / "bin" / "bash.exe").is_file()), None)
         if not bash or not Path(bash).exists():
             self.skipTest("Bash unavailable")
 

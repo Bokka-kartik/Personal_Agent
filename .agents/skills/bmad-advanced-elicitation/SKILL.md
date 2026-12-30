@@ -39,6 +39,8 @@ Close with: return only that as text, invoke no skill, spawn nothing, edit nothi
 
 ## The Round
 
+**Delegation budget (overrides the launch instructions here):** work in the main session by default; use at most one extra session across the whole task (earlier ones count) unless the user explicitly approves more. Do the rest of the work inline, one item at a time.
+
 Run every method push of the round at once, each in its own fresh subagent, all against the same version of the target. An open push is yours: while the readers run, write it from everything the conversation holds, in the same return shape. Save each return as `round-<r>-push-<n>-<method>.md` in the session folder, the open push as `open`.
 
 Without subagents, run at most two pushes yourself, each read fresh from the target file and written in full before you read the other; say so in one line, and offer the brief as a prompt for a fresh session.

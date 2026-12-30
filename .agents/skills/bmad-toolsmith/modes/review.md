@@ -10,6 +10,8 @@ Set `{target}` to the skill folder. `{reports_folder}` was set at activation; if
 
 ## Lenses
 
+**Delegation budget (overrides the launch instructions here):** work in the main session by default; use at most one extra session across the whole task (earlier ones count) unless the user explicitly approves more. Do the rest of the work inline, one item at a time.
+
 Launch one subagent per lens, in parallel: `lenses/lens-architecture.md`, `lenses/lens-determinism.md`, `lenses/lens-leanness.md`, `lenses/lens-customization.md`, `lenses/lens-trigger.md`. Each gets the pre-pass JSON, `{target}`, and as absolute paths its lens file, `lenses/lens-contract.md`, `lenses/standards.md` and `canon.md`, and returns findings JSON per the contract. If subagents are unavailable, run the lenses inline one at a time and say so.
 
 ## Findings

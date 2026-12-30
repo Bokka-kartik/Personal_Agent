@@ -30,7 +30,6 @@ permission is not approval. Preserve the 30-path/5-tests-per-pass/2-minute per-t
 **Before the first dispatch,** sweep base-control worktrees a previous interrupted run left behind:
 
 ```bash
-git worktree prune
 find "${TMPDIR:-/tmp}" -maxdepth 1 -name 'gstack-base-control.*' -mmin +10 2>/dev/null | while IFS= read -r d; do git worktree remove --force "$d/wt" >/dev/null 2>&1; rm -r -- "$d" </dev/null; done
 ```
 
@@ -198,7 +197,7 @@ When uncertain whether a change is a regression, err on the side of writing the 
 # runner for one file (e.g. "bun test $TEST"); BUDGET = seconds for this run (default 90).
 ROOT=$(git rev-parse --show-toplevel)
 CTL_TMP=$(mktemp -d "${TMPDIR:-/tmp}/gstack-base-control.XXXXXX")
-cleanup() { git -C "$ROOT" worktree remove --force "$CTL_TMP/wt" >/dev/null 2>&1; rm -r -- "$CTL_TMP" </dev/null; [ -e "$CTL_TMP" ] && echo "BASE_CONTROL_LEFTOVER: $CTL_TMP (run: git worktree prune)"; }
+cleanup() { git -C "$ROOT" worktree remove --force "$CTL_TMP/wt" >/dev/null 2>&1; rm -r -- "$CTL_TMP" </dev/null; [ -e "$CTL_TMP" ] && echo "BASE_CONTROL_LEFTOVER: $CTL_TMP (remove it by hand after checking it)"; }
 trap cleanup EXIT INT TERM
 (
   [ -f "$ROOT/package.json" ] || { echo "BASE_CONTROL: unavailable (ecosystem)"; exit 0; }

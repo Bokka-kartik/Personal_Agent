@@ -73,6 +73,8 @@ cat go.mod
 
 ## Parallel Review Passes
 
+Delegation budget: work in the main session by default; use at most one extra session across the whole task (earlier ones count) unless the user explicitly approves more. By default, run the passes yourself, sequentially.
+
 If parallel subagents are available, split the review into these passes:
 
 1. Agents

@@ -4,10 +4,7 @@ preamble-tier: 4
 version: 1.0.0
 description: Use only for an explicit versioned release with gstack Ship. Update VERSION and CHANGELOG, run checks, push and open a release PR.
 allowed-tools:
-  - Bash
   - Read
-  - Write
-  - Edit
   - Grep
   - Glob
   - Agent

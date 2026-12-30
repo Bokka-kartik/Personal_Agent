@@ -9,6 +9,7 @@
 ## RULES
 
 - All review subagents must run at the same model capability as the current session.
+- Delegation budget (overrides every launch instruction below): work in the main session by default; use at most one extra session across the whole task (earlier ones count) unless the user explicitly approves more. An implementation subagent counts. Give any session still available to the lens that most needs independence; run the other lenses inline, one at a time, reading their instruction files yourself.
 - Run subagents synchronously: launch them together, then wait for all results before continuing.
 
 ## INSTRUCTIONS
@@ -44,7 +45,7 @@ Announce skipped lenses first, then launch every active lens before handling any
 {{ workflow.thorough_lenses }}
 {% endif %}
 
-If a lens's instruction requires subagents and none are available, for each such lens write beside `{plan_file}`, named after it with the lens id appended, that lens's child prompt with every file it points to — the diff, the claims, the reviewer instruction file — replaced inline by that file's contents, and every other line left exactly as written. That session shares no filesystem with this one, so its prompt has to stand alone; this is the only place you read a reviewer instruction file yourself. Then HALT. Ask the human to run each in a separate session (ideally a different LLM) and paste back the findings.
+If a lens has no subagent, because none are available or the delegation budget is used up, run it inline yourself, one lens at a time, and report it as not independent.
 
 Write `lenses_ran` — the ids launched, in launch order — to `{plan_file}` frontmatter.
 
@@ -82,6 +83,8 @@ Write `lenses_ran` — the ids launched, in launch order — to `{plan_file}` fr
    - **defer** — pre-existing issue not caused by this change; or an entry whose members are all `maybe-false` and the claim, if true, would be `medium` or `high` — record that severity marked unverified, plus what would settle it (if it would only be `low`, reject it with the same note); or any entry whose fix edits agent-context files (CLAUDE.md, AGENTS.md, rules, etc).
 
 4. Process entries in cascading order. If intent_gap or bad_plan entries exist, they trigger a loopback — lower entries are moot since code will be re-derived. If neither exists, process patch and defer normally. Before each loopback, read `{plan_file}` frontmatter `review_loop_iteration` (missing means `0`), increment it by 1, and write it back. If it exceeds 5, HALT and escalate to the human.
+
+   Every revert below undoes only this run's own edits; never discard changes that existed before it.
    - **intent_gap** — Root cause is inside `<frozen-after-approval>`. Revert code changes. Loop back to the human to resolve. Once resolved, read fully and follow `{{ rendered("step-02-plan.md") }}` to re-run steps 2–4.
    - **bad_plan** — Root cause is outside `<frozen-after-approval>`. Before reverting code: extract KEEP instructions for positive preservation (what worked well and must survive re-derivation). Revert code changes. Read the `## Plan Change Log` in `{plan_file}` and strictly respect all logged constraints when amending the non-frozen sections that contain the root cause. Append a new change-log entry recording: the triggering finding, what was amended, the known-bad state avoided, and the KEEP instructions. Read fully and follow `{{ rendered("step-03-implement.md") }}` to re-derive the code, then this step will run again.
    - **patch** — Auto-fix. These are the only findings that survive loopbacks. Re-engage the step-03 implementation subagent — the same one, addressed by the name or id its launch returned; a fresh launch is not re-engagement. Send it one message, exactly this, with the findings filled in:

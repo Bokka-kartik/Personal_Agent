@@ -75,6 +75,8 @@ Only names go on that line. When DIFF_LINES > 200, name `red-team` there too (it
 
 ### Dispatch specialists in parallel
 
+**Delegation budget (overrides the launch instructions here):** work in the main session by default; use at most one extra session across the whole task (earlier ones count) unless the user explicitly approves more. Do the rest of the work inline, one item at a time. Label inline work as such; never report it as an independent review.
+
 For each selected specialist, launch an independent subagent via the Agent tool.
 **Launch ALL selected specialists in a single message** (multiple Agent tool calls)
 so they run in parallel. Each subagent has fresh context — no prior review bias.

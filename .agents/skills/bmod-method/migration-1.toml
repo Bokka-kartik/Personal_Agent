@@ -78,7 +78,7 @@ Run these in order. Each names the section that holds its rules.
 15. Run every `checklist` item and record its result in the plan. Fix and recheck a failure, or report it; never skip one.
 16. Report ("Report").
 
-In a repository that already existed, commit the current state before step 6 and after each of steps 6 to 14, the message naming the step; never stage the backup. In a repository the migration creates, commit nothing until the report offers it. Never push.
+In a repository that already existed, and only after the user approves these commits (never sweeping in their pre-existing uncommitted changes), commit the current state before step 6 and after each of steps 6 to 14, the message naming the step; never stage the backup. In a repository the migration creates, commit nothing until the report offers it. Never push.
 
 ## Source folders
 

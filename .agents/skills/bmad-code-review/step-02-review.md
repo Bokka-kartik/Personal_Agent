@@ -7,6 +7,7 @@ failed_layers: '' # set at runtime: comma-separated list of lenses that failed o
 ## RULES
 
 - All review subagents must run at the same model capability as the current session.
+- Delegation budget (overrides every launch instruction below): work in the main session by default; use at most one extra session across the whole task (earlier ones count) unless the user explicitly approves more. Run the lenses that do not fit inline, one at a time.
 - Run subagents synchronously: launch them together as blocking calls awaited in this turn — never backgrounded or detached, never ending the turn to await results.
 
 ## INSTRUCTIONS
@@ -23,7 +24,7 @@ failed_layers: '' # set at runtime: comma-separated list of lenses that failed o
 {{ workflow.thorough_lenses }}
 {% endif %}
 
-3. If a lens's instruction requires subagents and none are available, for each such lens write that lens's child prompt beside `{plan_file}`, named after it with the lens id appended (in `{{ initiative_folder }}/` when there is no plan), with every file it points to — the diff, the claims, the reviewer instruction file — replaced inline by that file's contents, and every other line left exactly as written. That session shares no filesystem with this one, so its prompt has to stand alone; this is the only place you read a reviewer instruction file yourself. Then HALT. Ask the user to run each in a separate session (ideally a different LLM) and paste back the findings. When findings are pasted, treat them as those lenses' findings and resume from this point.
+3. If a lens has no subagent, because none are available or the delegation budget is used up, run it inline yourself, one lens at a time, and report it as not independent.
 
 4. **Lens failure handling**: If any lens fails, times out, or returns empty results, append the lens's `name` to `failed_layers` (comma-separated) and proceed with findings from the remaining lenses.
 

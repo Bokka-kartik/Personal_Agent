@@ -13,6 +13,17 @@ This repository is the source of truth for reusable agent skills.
 - Do not store credentials in this repository.
 - Prefer the smallest complete change. Preserve existing user changes.
 - Verify skill entry points and the installer after layout changes.
+- After adding, renaming or re-describing a skill, run `python scripts/build_skill_index.py`.
+
+## Owner rules
+
+These override any skill text that says otherwise.
+
+- Commit, push or merge only when the user asks.
+- Ask before deleting files, branches or worktrees. Name exactly what will go.
+- A skill that calls for subagents follows the [session budget](#before-delegating). Otherwise do the work in the main session.
+- One skill per job. Fold a useful method into the existing owner instead of adding a rival.
+- Pick skills yourself. The user should not have to name them. If the right one is not obvious, search the [skill index](docs/skill-index.md).
 
 ## Skill additions and changes
 

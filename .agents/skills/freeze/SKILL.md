@@ -7,7 +7,6 @@ triggers:
   - lock editing scope
   - restrict file changes
 allowed-tools:
-  - Bash
   - Read
   - AskUserQuestion
 hooks:

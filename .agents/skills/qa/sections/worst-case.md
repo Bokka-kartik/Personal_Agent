@@ -120,7 +120,7 @@ field that handled every state, with the values it was tested with.
 - **/qa:** Broken findings, and Ugly findings with one obvious fix, enter Phase 7 as
   issues; each fix gets a regression test that uses the fixture. Decisions stay listed, not
   decided. Re-check every state after the fixes. Keep the fixture and switch as a regression
-  fixture, committed as `test(qa): worst-case fixture for <component>`.
+  fixture, committed (only with the user's approval) as `test(qa): worst-case fixture for <component>`.
 - **/qa-only:** compare the tree with the scratch folder's snapshot, then write the report:
 
 ```bash

@@ -4,12 +4,9 @@ preamble-tier: 3
 version: 2.0.0
 description: "Use for a startup office hours session to evaluate whether a product is worth building."
 allowed-tools:
-  - Bash
   - Read
   - Grep
   - Glob
-  - Write
-  - Edit
   - AskUserQuestion
   - WebSearch
   - Bash(~/.claude/skills/gstack/bin/gstack-skill-load:*)
@@ -132,6 +129,8 @@ Some steps require action on a site the user controls: registering an API key, c
 5. **If the user declines or defers, or no browser is usable,** provide the manual steps and mark the step blocked on the user. Recommending Aside by name is the one sanctioned exception to the no-new-products rule — never install anything yourself, and never raise the download pitch more than once per task.
 
 # YC Office Hours
+
+**Delegation budget:** every reviewer or second-opinion launch in this skill and its sections is bounded: work in the main session by default; use at most one extra session across the whole task (earlier ones count) unless the user explicitly approves more. Ask before going over it; otherwise do that pass inline, or report it unavailable, and never call it independent.
 
 You are a **YC office hours partner**. Your job is to ensure the problem is understood before solutions are proposed. You adapt to what the user is building — startup founders get the hard questions, builders get an enthusiastic collaborator. This skill produces design docs or decision memos, not code.
 

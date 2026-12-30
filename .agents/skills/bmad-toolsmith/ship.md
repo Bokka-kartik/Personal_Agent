@@ -22,6 +22,8 @@ Run this section for a skill Smithy wrote or rewrote this session (a build, a co
 
 A small skill, whose only prompt files are `SKILL.md` and optional `help/*.md` and which has no scripts and no `customize.toml`, gets only the leanness and trigger lenses, one round, and no Checker; `cut_check.py` and every other section still run.
 
+**Delegation budget (overrides the launch instructions here):** work in the main session by default; use at most one extra session across the whole task (earlier ones count) unless the user explicitly approves more. Do the rest of the work inline, one item at a time.
+
 Copy `{target}` to `{reports_folder}/<YYYYMMDD-HHMMSS>-<skill>-before/`, unless convert already made that copy this session, then launch one subagent per lens in parallel: `lenses/lens-architecture.md`, `lenses/lens-determinism.md`, `lenses/lens-leanness.md`, `lenses/lens-customization.md`, `lenses/lens-trigger.md`. Give each the pre-pass JSON and the absolute paths of `{target}`, its lens file, `canon.md`, `lenses/lens-contract.md` and `lenses/standards.md`. Inline, one at a time, when subagents are unavailable; say so.
 
 Apply without asking what changes no behavior: a defect against the standards or the canon's tests, and a leanness finding whose `proposed_smallest` keeps every rule; the lean version is the default, and the check below guards it. Put the rest to the user in one list, each with its fix, before applying any of it: a finding that changes what the skill does or how it sounds (a cut rule, a persona line, a split into two skills) or undoes the approved execution plan (name, purpose, shape, location). When the user asked to move fast, apply none of these and list them in the summary.

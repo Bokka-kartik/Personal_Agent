@@ -48,7 +48,7 @@ guide = """
 5. Run every `checklist` item and record its result in the report. Fix and recheck a failure, or report it; never skip one.
 6. Report ("Report").
 
-When the store is under git, commit the current state before step 3 and after steps 3 and 4, the message naming the step; never stage the backup. Never push.
+When the store is under git, and only after the user approves these commits (never sweeping in their pre-existing uncommitted changes), commit the current state before step 3 and after steps 3 and 4, the message naming the step; never stage the backup. Never push.
 
 ## Backup
 

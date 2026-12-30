@@ -18,6 +18,9 @@ NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 FRONTMATTER = re.compile(r"\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\Z)", re.S)
 # Keep the imported skill's existing invocation name until it is deliberately migrated.
 LEGACY_NAMES = {"ship": "gstack-ship"}
+# A tool name with an optional (pattern), so spaces inside the pattern do not split it.
+TOOL = re.compile(r"[^\s,()]+(?:\([^)]*\))?")
+UNRESTRICTED = {"Bash", "Bash(*)"}
 
 
 def validate(root, *, entries=None):
@@ -71,6 +74,11 @@ def validate(root, *, entries=None):
         description = meta.get("description")
         if not isinstance(description, str) or not description.strip():
             errors.append(f"{entry}: expected a nonempty description string")
+        tools = meta.get("allowed-tools")
+        if isinstance(tools, str):
+            tools = TOOL.findall(tools)
+        if isinstance(tools, list) and any(str(tool).strip() in UNRESTRICTED for tool in tools):
+            errors.append(f"{entry}: allowed-tools must not pre-approve unrestricted Bash")
         body = content[header.end():].strip()
         if not body:
             errors.append(f"{entry}: instructions after the front matter are empty")

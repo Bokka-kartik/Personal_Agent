@@ -21,7 +21,7 @@ The build stops for the user at open questions, at plan approval on the full rou
 
 ## What it leaves
 
-A local commit, never pushed, and the plan at `built`, with a `## Review Triage Log` row for every finding and the reason for each one rejected. Goals split off the request and findings that were not this change's problem go to `{{ initiative_folder }}/deferred-work.md`.
+A local commit only if the user asked for one (never pushed), and the plan at `built`, with a `## Review Triage Log` row for every finding and the reason for each one rejected. Goals split off the request and findings that were not this change's problem go to `{{ initiative_folder }}/deferred-work.md`.
 
 ## Resuming and another pass
 

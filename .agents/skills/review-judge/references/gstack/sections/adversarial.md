@@ -81,6 +81,8 @@ The Claude adversarial subagent always runs.
 
 ### Claude adversarial subagent (always runs)
 
+**Delegation budget (overrides the launch instructions here):** work in the main session by default; use at most one extra session across the whole task (earlier ones count) unless the user explicitly approves more. Do the rest of the work inline, one item at a time. Label inline work as such; never report it as an independent review.
+
 Before dispatch, run `~/.claude/skills/gstack/bin/gstack-review-log --start adversarial-review`
 and save the returned token for this native attempt. Do the same before each outside
 adversarial or structured pass reads its diff. Keep each token with that attempt;

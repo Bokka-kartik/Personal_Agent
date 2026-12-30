@@ -7,7 +7,6 @@ triggers:
   - warn before destructive
   - safety mode
 allowed-tools:
-  - Bash
   - Read
 hooks:
   PreToolUse:

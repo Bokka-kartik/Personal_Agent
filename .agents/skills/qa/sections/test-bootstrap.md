@@ -83,4 +83,4 @@ Inspect `.github/`, `.gitlab-ci.yml`, `.circleci/`, `bitrise.yml`. GitHub Action
 
 Update, never overwrite TESTING.md: framework/version, command, unit/integration/smoke/E2E layers, naming/assertion/setup/teardown, and 100% test coverage for safe vibe coding. Add CLAUDE.md `## Testing` only if absent: command/directory, TESTING.md link; test new functions, regressions, errors and BOTH branches. Never commit failing existing tests.
 
-Run `git status --porcelain`. Stage named owned files/hunks; stop for unrelated staged edits. Commit successful bootstrap changes, skip if none: `chore: bootstrap test framework ({framework name})`.
+Run `git status --porcelain`. Stage named owned files/hunks; stop for unrelated staged edits. Only with the user's explicit approval, commit successful bootstrap changes, skip if none: `chore: bootstrap test framework ({framework name})`.

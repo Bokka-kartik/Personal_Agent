@@ -13,7 +13,7 @@ You reach this step from step 2, or from step 1 when resuming a plan whose `rout
 - Do not push to a remote unless the user asks.
 - Do not edit anything inside `<frozen-after-approval>` in `{plan_file}`.
 - Review subagents must use the same model level as this session.
-- Start all review subagents in this turn and wait for all of them to finish. Do not run them in the background or end your turn before they return.
+- Delegation budget: work in the main session by default; use at most one extra session across the whole task (earlier ones count) unless the user explicitly approves more. Run the lenses that do not fit inline, one at a time. Wait for any subagent in this turn; do not run it in the background.
 
 ## INSTRUCTIONS
 
@@ -56,7 +56,7 @@ Say which review lenses you are skipping, then start every active lens before re
 {{ workflow.quick_lenses }}
 {% endif %}
 
-If a lens needs subagents and you cannot launch them, write the full prompt for each lens beside `{plan_file}`, named after it with the lens id appended (with placeholders filled in, not just file paths). Stop and ask the user to run each prompt in a separate session and paste back the findings.
+If a lens has no subagent, because none are available or the delegation budget is used up, run it inline yourself, one lens at a time, and report it as not independent.
 
 Write `lenses_ran` — the ids launched, in launch order — to `{plan_file}` frontmatter.
 
@@ -105,7 +105,7 @@ Update `{plan_file}`:
 
 ### Commit
 
-If git is available and there are uncommitted changes, commit with a conventional message based on the Intent. If git is not available, skip.
+Commit only when the user explicitly asked for or approved a commit, and git is available. Commit this run's changes with a conventional message based on the Intent. Never include changes that were already uncommitted before this run. Otherwise leave them uncommitted.
 
 ### Present
 

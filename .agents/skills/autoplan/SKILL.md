@@ -8,10 +8,7 @@ triggers:
   - automatic review pipeline
   - auto plan review
 allowed-tools:
-  - Bash
   - Read
-  - Write
-  - Edit
   - Glob
   - Grep
   - WebSearch
@@ -384,6 +381,8 @@ bun "<SNAPSHOT_TOOL>" scope "<ACTIVE_PLAN>"
 
 
 ### Step 3: Locate review skills; load each at phase entry
+
+**Delegation budget:** work in the main session by default; use at most one extra session across the whole task (earlier ones count) unless the user explicitly approves more. Before the first reviewer launch, tell the user how many reviewer sessions the run needs and get approval. Without it, report the affected phase as blocked; never pass an inline review off as a required reviewer.
 
 Resolve this phase's source to absolute `<REVIEW_SKILL>`; load via its checkpoint:
 - Phase 1: `~/.claude/skills/gstack/plan-ceo-review/SKILL.md`

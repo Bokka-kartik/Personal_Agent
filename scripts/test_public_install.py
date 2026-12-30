@@ -48,7 +48,9 @@ class PublicInstallTests(unittest.TestCase):
     def test_external_prerequisites_precede_commands(self):
         bash = shutil.which("bash")
         if sys.platform == "win32":
-            bash = Path(shutil.which("git")).parents[1] / "bin/bash.exe"
+            git = Path(shutil.which("git"))
+            bash = next((root / "bin/bash.exe" for root in git.parents
+                         if (root / "bin/bash.exe").is_file()), None)
         self.assertTrue(bash)
         for name in ("autoplan", "plan-ceo-review", "office-hours", "ship", "qa"):
             entry = (LIB / name / "SKILL.md").read_text(encoding="utf-8")

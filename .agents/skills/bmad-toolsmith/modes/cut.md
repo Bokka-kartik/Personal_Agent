@@ -24,6 +24,8 @@ Before the cutters run, take each worked example (a sample artifact, a filled-in
 
 ## Rewrite and check
 
+**Delegation budget (overrides the launch instructions here):** work in the main session by default; use at most one extra session across the whole task (earlier ones count) unless the user explicitly approves more. Do the rest of the work inline, one item at a time.
+
 Launch one subagent per file, in parallel, with the Cutter prompt from `modes/cut-roles.md`, filled with the file, its protected passages, and the decisions.
 
 Then run `uv run "{skill-root}/scripts/cut_check.py" <copy> "{target}" [--protect ...] [--protect-text <file>]` and restore, from the copy, every item it lists under a file's `lost` and every file under `missing`.

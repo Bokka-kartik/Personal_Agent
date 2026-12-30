@@ -1,6 +1,12 @@
 # Project setup
 
-Run the [installer](../sync-skills.ps1) to sync the library to the current user's `.agents/skills` directory. A custom `-Target` keeps the installation separate. The script copies skill folders, supporting scripts and [license notices](../.agents/skills/THIRD_PARTY_NOTICES.md). It refuses linked entries, skips excluded names and preserves unrelated files. Use an empty destination for an exact installation. Keep passwords, keys and personal data outside the source directory. File name filters cannot detect sensitive content inside ordinary documents.
+Run the [installer](../sync-skills.ps1) to sync the library to the current user's `.agents/skills` directory. A custom `-Target` keeps the installation separate. The script copies skill folders, supporting scripts and [license notices](../.agents/skills/THIRD_PARTY_NOTICES.md). It refuses linked entries and preserves unrelated files. It skips excluded names and, in a git checkout, ignored files, and prints what it skipped. Use an empty destination for an exact installation. Keep passwords, keys and personal data outside the source directory. File name filters cannot detect sensitive content inside ordinary documents.
+
+- The installer records each file it wrote in `.sync-manifest` in the target. A later run updates files you have not changed.
+- If a target file differs from the library and is not an unchanged earlier install, the run lists it and copies nothing. `-Force` overwrites these files. An install made before the manifest existed may need `-Force` once, so check the list first.
+- Files installed earlier but no longer in the library are reported. Remove them yourself if you want to.
+- `-Skill name1,name2` installs only those skill folders, plus the top-level license, notice and requirements files. Skills link to sibling skills, so include the ones they link to.
+- `-WhatIf` creates nothing and lists the files that would be overwritten.
 
 ## Use the same skill library across clients
 
@@ -40,7 +46,7 @@ Keep reusable instructions in `.agents/skills/<name>/SKILL.md`. Use lowercase ke
 
 The **Skill checks** workflow validates every skill entry with `scripts/check_skills.py`, runs the `scripts/test_*.py` unit tests (for the skill validator, catalogue and review evidence checker), and previews (`-WhatIf`) and smoke-tests the PowerShell installer in a temporary directory. The smoke test verifies installed folder counts and `SKILL.md` hashes, confirms `review-judge/scripts/check_review_evidence.py` syncs with a matching hash and runs `--help`, and checks that re-running `sync-skills.ps1` preserves unrelated local files. The workflow also runs the installed documentation audit. It does not judge writing quality. A restriction written in a skill guides the agent; it does not make a file read-only. Enforce hard no-edit rules with filesystem permissions or a separate changed-path check for an explicitly defined scope.
 
-To run the format check locally, use Python 3.10 or newer with `PyYAML==6.0.3` installed, then run `python scripts/check_skills.py` from the repository root.
+To run the format check locally, use Python 3.11 or newer with `PyYAML==6.0.3` installed, then run `python scripts/check_skills.py` from the repository root.
 
 ### Screening changes
 
